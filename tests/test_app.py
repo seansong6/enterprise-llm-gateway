@@ -69,6 +69,14 @@ class AppTests(unittest.TestCase):
                     good | {"routes": good["routes"] | {"code": [1, 2, 3]}}, good | {"enabled": [["gpt-5"]]}):
             with self.assertRaises(ValueError): check_rules(bad)
 
+    def test_what_if_sends_nothing(self):
+        everything = self.app.exam()
+        self.assertEqual(everything["everything"]["recommended"]["name"], "Always deepseek-v4.1-flash")
+        self.assertIsNotNone(self.app.what_if({"models": ["gpt-5"], "budget": None})["recommended"])
+        for data in ({}, {"models": ["gpt-5"], "budget": -1}, {"models": "gpt-5"}):
+            with self.assertRaises(ValueError): self.app.what_if(data)
+        self.assertEqual(self.sent, [])
+
     def test_bad_input_is_refused(self):
         for data in ({"prompt": " "}, {"prompt": 5}, {"prompt": "x", "label": "poem"}, {"prompt": "x", "max_cost": -1}, {"prompt": "x", "max_cost": "1"}):
             with self.assertRaises(ValueError): self.app.route(data)

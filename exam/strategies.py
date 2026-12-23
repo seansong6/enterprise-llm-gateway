@@ -2,10 +2,13 @@
 
 A strategy is a choice of model for every prompt, plus what it costs to make that choice.
 """
+from itertools import product
+
 from .labeller import UNSURE, keyword_label
 from .routes import average, cheapest_close_enough, choose, likely_range
 
 FITS_LIMIT = 1e-12
+MOST_PLANS = 5000  # above this, plan with best_within_budget instead of trying every plan
 
 
 def shares(preset):
@@ -97,6 +100,48 @@ def strategies(table, routes, label_sets, fallback):
     out["Perfect pick"] = ({p: min(preset.models, key=lambda m: (-table.scores[p, m][0], _price(table.answers[p, m]), m))
                             for p in truth}, 0.0, False)
     return out
+
+
+def advise(table, label_sets, fallback, budget=None):
+    """The best strategy for these models and this budget (dollars per prompt), from the choosing prompts only.
+
+    Returns {"pick", "routes", "reasons", "plays"}. With a budget, every plan is tried with the real
+    labels, so labelling mistakes that send prompts to a dearer model are already in the cost.
+    Without one, the plan built task by task is swapped for any plan that is both better and cheaper.
+    """
+    preset = table.preset
+    models, limits = list(preset.models), preset.settings
+    routes, reasons = exam_routes(table, models, limits["route_limit"], budget)
+
+    def play(plan):
+        return {n: (table.play(picks, cost), usable) for n, (picks, cost, usable) in strategies(table, plan, label_sets, fallback).items() if cost is not None}
+
+    plays = play(routes)
+    pick = recommend(plays, table, limits["strategy_limit"], budget)
+    if budget is None:
+        routed = pick is not None and pick not in {f"Always {m}" for m in models}
+        most, least = (plays[pick][0]["cost"], plays[pick][0]["quality"]) if routed else (None, None)
+    else:
+        most, least = budget, 0.0
+    if most is not None and len(models) ** len(table.prompts) <= MOST_PLANS:
+        best = None
+        suits = {(t, m): round(average(table.task_scores(t, m)), 9) for t in table.prompts for m in models}
+        for combination in product(models, repeat=len(table.prompts)):
+            plan = {t: [m] for t, m in zip(table.prompts, combination)}
+            for labels, cost in label_sets.values():
+                if cost is None:
+                    continue
+                r = table.play(table.by_label(labels, plan, fallback), cost)
+                if r["cost"] is not None and r["cost"] <= most + FITS_LIMIT and r["quality"] >= least - 1e-9:
+                    # Labels may never lead to a task, so ties go to the plan whose models are best at their tasks.
+                    rank = (-round(r["quality"], 9), round(r["cost"], 12), -sum(suits[t, m] for t, m in zip(table.prompts, combination)), combination)
+                    if best is None or rank < best[0]:
+                        best = (rank, plan)
+        if best:
+            routes = {t: first + sorted((m for m in models if m != first[0]), key=lambda m: -average(table.task_scores(t, m))) for t, first in best[1].items()}
+            plays = play(routes)
+            pick = recommend(plays, table, limits["strategy_limit"], budget)
+    return {"pick": pick, "routes": routes, "reasons": reasons, "plays": plays}
 
 
 def _price(answer):

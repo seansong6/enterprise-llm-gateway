@@ -22,12 +22,12 @@ import random
 
 from gateway.openrouter import BadKey, BudgetExceeded, read_key, worst_cost
 
-from . import labeller, sandbox
+from . import labeller, sandbox, whatif
 from .collect import budget_for, collect, load, sender
 from .grade import grade_by_tests, judge_text, read_marks, score_marks
 from .preset import Preset
 from .routes import average, final_check
-from .strategies import Table, exam_routes, keyword_labels, recommend, shares, strategies
+from .strategies import Table, advise, keyword_labels, shares, strategies
 
 LETTERS = {"g": "good", "m": "mediocre", "f": "fail"}
 
@@ -203,11 +203,8 @@ def build(preset, scores, answers, budget=None):
     settings, models = preset.settings, list(preset.models)
     seen, labels = Table(preset, scores, answers, 0), label_sets(preset)
     limit = None if budget is None else budget / 1000
-    labelling = max((c for _, c in labels.values() if c is not None), default=0.0)
-    routes, reasons = exam_routes(seen, models, settings["route_limit"], None if limit is None else limit - labelling)
-    plays = {n: (seen.play(picks, cost), usable) for n, (picks, cost, usable) in strategies(seen, routes, labels, settings["baseline"]).items()
-             if cost is not None}
-    pick = recommend(plays, seen, settings["strategy_limit"], limit)
+    advice = advise(seen, labels, settings["baseline"], limit)
+    routes, reasons, plays, pick = advice["routes"], advice["reasons"], advice["plays"], advice["pick"]
     baseline = settings["baseline"]
     if limit is not None:  # compare with the best single model that fits the budget
         singles = {m: plays[f"Always {m}"][0] for m in models if plays[f"Always {m}"][0]["cost"] is not None and plays[f"Always {m}"][0]["cost"] <= limit}
@@ -302,6 +299,7 @@ def compare(preset, budget=None):
         past.append(setup)
     (preset.out / "report.json").write_text(json.dumps(report | {"times_unseen_used": len(past)}, indent=2) + "\n")
     (preset.out / "scores.json").write_text(json.dumps([{"prompt": p, "model": m, "score": s, "reason": why} for (p, m), (s, why) in scores.items()], indent=1) + "\n")
+    (preset.out / "table.json").write_text(json.dumps(whatif.export(preset, scores, answers, label_sets(preset)), indent=1) + "\n")
     show(report, len(past))
     return report
 

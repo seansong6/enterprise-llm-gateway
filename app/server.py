@@ -1,4 +1,4 @@
-"""The local app: try a prompt, change the rules, and see the results.
+"""The local app: try a prompt, change the rules, ask "what if", and see the results.
 
 Usage: python -m app.server           real answers need an OpenRouter key in .env
        python -m app.server --demo    made-up answers, no key, nothing leaves this computer
@@ -12,6 +12,7 @@ import tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from exam import whatif
 from gateway.ask import LIVE_CAP, ask_live, decide, read
 from gateway.labeller import label
 from gateway.llm_labeller import MODEL as LABEL_MODEL, llm_label
@@ -78,6 +79,15 @@ class App:
     def results(self, _=None):
         return json.loads(RESULTS.read_text())
 
+    def exam(self, _=None):
+        data = whatif.load()
+        return {"models": list(data["models"]), "tasks": {t: len(n) for t, n in data["tasks"].items()}, "preset": data["preset"],
+                "everything": whatif.what_if(data, list(data["models"]))}
+
+    def what_if(self, data):
+        """Free: looks up saved exam scores. Nothing is sent."""
+        return whatif.what_if(whatif.load(), data.get("models"), data.get("budget"))
+
     def money(self):
         return {"spent": self.budget.spent, "cap": self.budget.cap}
 
@@ -126,7 +136,8 @@ PAGE_RULES = ("default-src 'none'; script-src 'self'; connect-src 'self'; img-sr
 
 def make_handler(app, port):
     hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
-    actions = {"/api/route": app.route, "/api/answer": app.answer, "/api/rules": app.save_rules}
+    actions = {"/api/route": app.route, "/api/answer": app.answer, "/api/rules": app.save_rules, "/api/whatif": app.what_if}
+    pages = {"/api/state": app.state, "/api/results": app.results, "/api/exam": app.exam}
 
     class Handler(BaseHTTPRequestHandler):
         def reply(self, code, body, kind="application/json"):
@@ -150,8 +161,8 @@ def make_handler(app, port):
             if self.path in FILES:
                 name, kind = FILES[self.path]
                 return self.reply(200, (STATIC / name).read_bytes(), kind)
-            if self.path in ("/api/state", "/api/results"):
-                return self.run({"/api/state": app.state, "/api/results": app.results}[self.path], None)
+            if self.path in pages:
+                return self.run(pages[self.path], None)
             self.reply(404, {"error": "Not found."})
 
         def do_POST(self):

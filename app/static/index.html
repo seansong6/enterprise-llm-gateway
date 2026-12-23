@@ -20,7 +20,7 @@
       </svg>
       <span>LLM Gateway</span>
     </a>
-    <nav aria-label="Main"><a href="#try">Try it</a><a href="#rules">Rules</a><a href="#results">Results</a></nav>
+    <nav aria-label="Main"><a href="#try">Try it</a><a href="#rules">Rules</a><a href="#whatif">What if</a><a href="#results">Results</a></nav>
     <span class="money" id="money" hidden></span>
   </div>
 </header>
@@ -66,6 +66,25 @@
     <h2>Order for each kind of prompt</h2>
     <div class="orders" id="orders"></div>
     <div class="links"><button class="pill" id="reset">Go back to the version 1 rules</button></div>
+  </section>
+
+  <section id="page-whatif" class="wrap page" hidden>
+    <header class="intro">
+      <h1 tabindex="-1">What should this company use?</h1>
+      <p class="lede">Choose which models a tech company allows and what it can spend. The answer changes with its limits.</p>
+    </header>
+    <div class="examples situations" id="situations"><span>Try</span></div>
+    <div class="limits">
+      <fieldset class="allowed"><legend>Models allowed</legend><div id="allowed"></div></fieldset>
+      <div class="spend">
+        <label for="budget">Budget for 1,000 prompts</label>
+        <output id="budget-text" for="budget"></output>
+        <input type="range" id="budget" min="0" step="1">
+      </div>
+    </div>
+    <div id="advice" aria-live="polite"></div>
+    <div id="options"></div>
+    <p class="quiet about" id="exam-about"></p>
   </section>
 
   <section id="page-results" class="wrap page" hidden>

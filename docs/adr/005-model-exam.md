@@ -25,6 +25,7 @@ A strategy is a model choice for every prompt, plus what it costs to choose. Eve
 - **Labels** come from the preset's own task list, so a new task needs no code.
 - **No budget:** recommend the cheapest strategy that is very unlikely to be more than 10 points worse than the best one.
 - **With a budget:** the best quality that fits, found by checking every mix of models. It is compared with the best single model that also fits.
+- **What if:** `exam/whatif.py` answers for any mix of models and budget from a saved table of the choosing prompts only, so trying many situations never touches the unseen ones. A mix is swapped for another only if that one is better and cheaper. Ties go to the models that are best at their tasks.
 - The strategy is picked on the choosing prompts. Only that one is then scored on the unseen prompts.
 
 ## Two wordings of every prompt

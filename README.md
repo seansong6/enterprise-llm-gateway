@@ -88,6 +88,19 @@ python -m exam compare --budget 5   # the same, for at most $5 per 1,000 prompts
 
 Add `--neat` to any step to use the neat wording. To add a model, add its details to `presets/tech/preset.json`. Code written by models runs in the macOS sandbox, so `check` and `compare` need a Mac. See [why it exists and how it decides](docs/adr/005-model-exam.md).
 
+## What if?
+
+The same exam gives different answers for companies with different limits:
+
+| Situation | Recommendation | Exam score | Cost per 1,000 |
+|---|---|---|---|
+| Everything allowed | DeepSeek V4.1 Flash for everything | 99% | $0.17 |
+| Can't use DeepSeek | Gemma 4 writes, GPT-5 debugs and explains | 94% | $10.97 |
+| Can't use DeepSeek, $5 budget | Gemma 4 writes and debugs, GPT-5 explains | 92% | $2.33 |
+| *Always GPT-5, to compare* | | 96% | $23.35 |
+
+These use the 60 prompts for choosing, so only the first row was also checked on unseen prompts. Without DeepSeek, Gemma 4 alone scores 91% for $0.16, and an exam this small can't prove that routing beats it. The app's **What if** page lets you try any mix of models and budget. It needs no key.
+
 ## The local app
 
 ```sh
