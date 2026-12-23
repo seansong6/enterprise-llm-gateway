@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Gateway</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 22L12 12L20 22L29 12' stroke='%230f766e'/%3E%3Cpath d='M7 23.6L13.2 16.6' stroke='%23d97706'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap bar">
+    <a href="#try" class="mark">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 22 L12 12 L20 22 L29 12" stroke="var(--accent)"/><path d="M7 23.6 L13.2 16.6" stroke="var(--crit)"/>
+      </svg>
+      <span>LLM Gateway</span>
+    </a>
+    <nav aria-label="Main"><a href="#try">Try it</a><a href="#rules">Rules</a><a href="#results">Results</a></nav>
+    <span class="money" id="money" hidden></span>
+  </div>
+</header>
+
+<main>
+  <p class="wrap problem" id="problem" role="alert" hidden></p>
+
+  <section id="page-try" class="wrap page">
+    <header class="intro">
+      <h1 tabindex="-1">Where should this prompt go?</h1>
+      <p class="lede">Type anything. The gateway works out what kind of prompt it is, checks the rules and picks a model.</p>
+    </header>
+
+    <form id="form" class="composer">
+      <label for="prompt" class="sr">Your prompt</label>
+      <textarea id="prompt" rows="3" placeholder="Ask something..." spellcheck="false"></textarea>
+      <div class="controls">
+        <fieldset class="segments">
+          <legend class="sr">Label it with</legend>
+          <label><input type="radio" name="labeller" value="keywords" checked><span>Keywords</span></label>
+          <label><input type="radio" name="labeller" value="llm"><span>Qwen3</span></label>
+        </fieldset>
+        <label class="switch"><input type="checkbox" id="restricted"><i></i>Restricted</label>
+        <label class="limit">Limit $<input id="max-cost" type="number" min="0" step="0.001" placeholder="0.10" aria-label="Cost limit in US dollars"></label>
+        <button class="pill primary" id="show">Show the route</button>
+      </div>
+    </form>
+    <p class="hint" id="hint"></p>
+    <div class="examples" id="examples"><span>Try</span></div>
+
+    <div id="result" class="journey" aria-live="polite"></div>
+    <div id="answer"></div>
+  </section>
+
+  <section id="page-rules" class="wrap page" hidden>
+    <header class="intro">
+      <h1 tabindex="-1">Who is allowed, and who goes first</h1>
+      <p class="lede">Turn models on or off, then drag them into order or use the arrows. The first one that's switched on gets the prompt.</p>
+    </header>
+    <div class="estimate" id="estimate" aria-live="polite"></div>
+    <h2>Models <small>Prices are for a million tokens</small></h2>
+    <div class="models" id="models"></div>
+    <h2>Order for each kind of prompt</h2>
+    <div class="orders" id="orders"></div>
+    <div class="links"><button class="pill" id="reset">Go back to the version 1 rules</button></div>
+  </section>
+
+  <section id="page-results" class="wrap page" hidden>
+    <header class="intro">
+      <h1 tabindex="-1" id="headline">Results</h1>
+      <p class="lede" id="finding"></p>
+    </header>
+    <div id="study"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+<footer class="site-footer"><div class="wrap">Runs on this computer only. Prompts and answers are never saved.</div></footer>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

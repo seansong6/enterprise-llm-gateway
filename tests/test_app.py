@@ -91,6 +91,22 @@ class WebTests(unittest.TestCase):
     def test_our_page_works(self):
         self.assertEqual(self.post(Origin=f"http://localhost:{self.port}")[0], 200)
 
+    def get(self, path, **headers):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5); self.addCleanup(c.close)
+        c.request("GET", path, headers=headers); r = c.getresponse()
+        return r.status, r.getheader("Content-Type"), r.read()
+
+    def test_pages_and_results_are_served(self):
+        for path, kind in (("/", "text/html"), ("/tokens.css", "text/css"), ("/app.css", "text/css"), ("/app.js", "text/javascript")):
+            status, sent, body = self.get(path)
+            self.assertEqual((status, sent.split(";")[0], bool(body)), (200, kind, True))
+        self.assertIn("Our gateway", json.loads(self.get("/api/results")[2])["players"])
+
+    def test_no_other_file_is_served(self):
+        for path in ("/.env", "/../.env", "/static/../../.env", "/server.py", "/app.js/../server.py", "/%2e%2e/.env"):
+            self.assertEqual(self.get(path)[0], 404)
+        self.assertEqual(self.get("/", Host="evil.example")[0], 403)
+
     def test_other_websites_are_refused(self):
         self.assertEqual(self.post(Origin="https://evil.example")[0], 403)
         self.assertEqual(self.post(Host="evil.example")[0], 403)

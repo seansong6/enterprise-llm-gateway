@@ -1,4 +1,4 @@
-"""The local app: try a prompt, and change the rules.
+"""The local app: try a prompt, change the rules, and see the results.
 
 Usage: python -m app.server           real answers need an OpenRouter key in .env
        python -m app.server --demo    made-up answers, no key, nothing leaves this computer
@@ -18,7 +18,10 @@ from gateway.llm_labeller import MODEL as LABEL_MODEL, llm_label
 from gateway.openrouter import BadKey, Budget, BudgetExceeded, read_key
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = Path(__file__).with_name("index.html")
+STATIC = Path(__file__).with_name("static")
+FILES = {"/": ("index.html", "text/html"), "/tokens.css": ("tokens.css", "text/css"), "/app.css": ("app.css", "text/css"),
+         "/app.js": ("app.js", "text/javascript")}  # nothing else on this computer is served
+RESULTS = ROOT / "docs" / "results-v1" / "final-result.json"
 MAX_BODY = 200_000
 POLICY = "live_policy.json"
 
@@ -72,6 +75,9 @@ class App:
         return {"rules": self.rules(), "default_rules": default_rules(), "demo": self.demo,
                 "profiles": read("model_profiles.json")["models"], "label_model": LABEL_MODEL, **self.money()}
 
+    def results(self, _=None):
+        return json.loads(RESULTS.read_text())
+
     def money(self):
         return {"spent": self.budget.spent, "cap": self.budget.cap}
 
@@ -113,6 +119,11 @@ class App:
         return {"decision": d, "answer": result, **self.money()}
 
 
+# The only outside request is for the Manrope font, as on the portfolio. Offline, the page uses a system font.
+PAGE_RULES = ("default-src 'none'; script-src 'self'; connect-src 'self'; img-src data:; style-src 'self' https://fonts.googleapis.com; "
+              "font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+
+
 def make_handler(app, port):
     hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
     actions = {"/api/route": app.route, "/api/answer": app.answer, "/api/rules": app.save_rules}
@@ -123,7 +134,7 @@ def make_handler(app, port):
             self.send_response(code)
             for name, value in {"Content-Type": f"{kind}; charset=utf-8", "Content-Length": str(len(body)),
                                 "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY",
-                                "Content-Security-Policy": "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'"}.items():
+                                "Content-Security-Policy": PAGE_RULES, "Referrer-Policy": "no-referrer"}.items():
                 self.send_header(name, value)
             self.end_headers()
             self.wfile.write(body)
@@ -136,10 +147,11 @@ def make_handler(app, port):
         def do_GET(self):
             if not self.from_our_page():
                 return self.reply(403, {"error": "Not allowed."})
-            if self.path == "/":
-                return self.reply(200, PAGE.read_bytes(), "text/html")
-            if self.path == "/api/state":
-                return self.run(app.state, None)
+            if self.path in FILES:
+                name, kind = FILES[self.path]
+                return self.reply(200, (STATIC / name).read_bytes(), kind)
+            if self.path in ("/api/state", "/api/results"):
+                return self.run({"/api/state": app.state, "/api/results": app.results}[self.path], None)
             self.reply(404, {"error": "Not found."})
 
         def do_POST(self):
