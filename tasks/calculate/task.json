@@ -1,0 +1,8 @@
+{
+  "definition": "wants a number worked out from engineering or science values",
+  "keywords": [
+    "\\b(kPa|kW|kg/h|m3/h|MPa|LMTD|rpm|viscosity|reynolds|deflection|conversion)\\b",
+    "\\bcalculate\\b"
+  ],
+  "graded_by": "answer"
+}

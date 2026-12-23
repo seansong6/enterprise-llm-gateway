@@ -1,0 +1,10 @@
+{
+  "name": "Tech company",
+  "about": "Coding, plus questions about company documents.",
+  "tasks": {
+    "write": 2,
+    "debug": 2,
+    "explain": 1,
+    "documents": 2
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Engineering firm",
+  "about": "Calculations first, with project documents and tables of data.",
+  "tasks": {
+    "calculate": 3,
+    "documents": 2,
+    "tables": 2
+  }
+}

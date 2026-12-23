@@ -81,12 +81,13 @@ class App:
 
     def exam(self, _=None):
         data = whatif.load()
-        return {"models": list(data["models"]), "tasks": {t: len(n) for t, n in data["tasks"].items()}, "preset": data["preset"],
-                "everything": whatif.what_if(data, list(data["models"]))}
+        return {"models": list(data["scores"]), "baseline": data["settings"]["baseline"],
+                "presets": [{"id": k, **{x: p[x] for x in ("name", "about", "ready", "shares")}} for k, p in sorted(data["presets"].items(), key=lambda kp: not kp[1]["ready"])],
+                "prompts_each": {t: len(n) for t, n in data["tasks"].items()}}
 
     def what_if(self, data):
         """Free: looks up saved exam scores. Nothing is sent."""
-        return whatif.what_if(whatif.load(), data.get("models"), data.get("budget"))
+        return whatif.what_if(whatif.load(), data.get("preset"), data.get("models"), data.get("budget"), data.get("within"), data.get("against"))
 
     def money(self):
         return {"spent": self.budget.spent, "cap": self.budget.cap}

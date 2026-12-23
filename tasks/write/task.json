@@ -1,0 +1,8 @@
+{
+  "definition": "wants new code written from a description",
+  "keywords": [
+    "^\\s*(write|create|build|implement|add)\\b",
+    "\\bwrite (me )?(a|an|some)\\b"
+  ],
+  "graded_by": "tests"
+}

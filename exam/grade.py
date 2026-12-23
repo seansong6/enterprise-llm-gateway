@@ -7,6 +7,9 @@ from benchmark.rubric import rubric_score
 
 from . import sandbox
 
+NOT_STATED = "not stated"
+NUMBER = r"-?\d[\d,]*(?:\.\d+)?(?:e[-+]?\d+)?|-?\.\d+"
+
 JUDGE = """You will see a question about some code, a key point, one answer, and a checklist. Mark each item:
 - good: clearly done
 - mediocre: attempted, but vague, incomplete or partly wrong
@@ -49,6 +52,56 @@ def grade_by_tests(pairs):
     with ThreadPoolExecutor(4) as pool:
         results = dict(zip(different, pool.map(lambda program: sandbox.passes_tests(*program), different)))
     return {k: (float(results[programs[k]][0]), results[programs[k]][1]) if k in programs else (0.0, "no complete answer") for k in pairs}
+
+
+def final_line(text):
+    """What follows the last ANSWER: in the reply, without Markdown. None if there isn't one."""
+    found = re.findall(r"^[\W_]*answer[\W_]*?:[ \t]*(.*)$", text, re.IGNORECASE | re.MULTILINE)
+    return re.sub(r"[*_`]", "", found[-1]).strip() if found else None
+
+
+def plain(text):
+    return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def read_number(text):
+    text = text.replace("\u2212", "-").replace("\u2013", "-")
+    text = re.sub(r"\s*[x\u00d7]\s*10\s*\^?\s*\{?(-?\d+)\}?", r"e\1", text)
+    text = re.sub(r"(?<=[-(])\s*[$\u20ac\u00a3]\s*(?=\d)", "", text)
+    found = re.search(NUMBER, text, re.IGNORECASE)
+    return float(found.group(0).replace(",", "")) if found else None
+
+
+def check_answer(rule, line):
+    """rule is one of: `number 42.5 within 1%`, `number 12 exactly`, `text lisbon | lisboa`, `not stated`.
+
+    A text rule can end with `but not old answer | other`, for answers that also name a wrong one.
+    """
+    if line is None:
+        return False, "no ANSWER line"
+    if rule == NOT_STATED:
+        return NOT_STATED in plain(line), f"should be not stated, said {line[:60]}"
+    if NOT_STATED in plain(line):
+        return False, "said not stated"
+    number = re.fullmatch(r"number (\S+) (?:exactly|within (\S+)%)", rule)
+    if number:
+        right, said = float(number.group(1)), read_number(line)
+        room = abs(right) * float(number.group(2) or 0) / 100 + 1e-9
+        return said is not None and abs(said - right) <= room, f"should be {number.group(1)}, said {line[:60]}"
+    if not rule.startswith("text "):
+        raise ValueError(f"Unknown answer rule: {rule}")
+    good, _, bad = rule[5:].partition(" but not ")
+    said = f" {plain(line)} "
+    ok = any(f" {plain(g)} " in said for g in good.split(" | ")) and not any(f" {plain(b)} " in said for b in bad.split(" | ") if b)
+    return ok, f"should be {good}, said {line[:60]}"
+
+
+def grade_by_answer(prompt, answer):
+    """Returns (score, reason)."""
+    if answer["status"] != "answered":
+        return 0.0, "no complete answer"
+    ok, why = check_answer(prompt["answer"], final_line(answer["text"]))
+    return float(ok), "" if ok else why
 
 
 def judge_text(question, key_point, answer, checklist):

@@ -71,9 +71,9 @@ class AppTests(unittest.TestCase):
 
     def test_what_if_sends_nothing(self):
         everything = self.app.exam()
-        self.assertEqual(everything["everything"]["recommended"]["name"], "Always deepseek-v4.1-flash")
-        self.assertIsNotNone(self.app.what_if({"models": ["gpt-5"], "budget": None})["recommended"])
-        for data in ({}, {"models": ["gpt-5"], "budget": -1}, {"models": "gpt-5"}):
+        self.assertIn("software", [p["id"] for p in everything["presets"] if p["ready"]])
+        self.assertIsNotNone(self.app.what_if({"preset": "software", "models": ["gpt-5"], "within": 5})["recommended"])
+        for data in ({}, {"preset": "software", "models": ["gpt-5"], "budget": -1}, {"preset": "software", "models": "gpt-5"}, {"preset": "software", "models": ["gpt-5"], "within": "5"}):
             with self.assertRaises(ValueError): self.app.what_if(data)
         self.assertEqual(self.sent, [])
 

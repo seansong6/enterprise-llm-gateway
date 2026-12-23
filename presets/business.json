@@ -1,0 +1,8 @@
+{
+  "name": "Business team",
+  "about": "Mostly tables and company documents.",
+  "tasks": {
+    "tables": 3,
+    "documents": 3
+  }
+}

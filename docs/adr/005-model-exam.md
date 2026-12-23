@@ -17,14 +17,14 @@ So the lasting part is not one set of routes. It is a repeatable way to choose a
 4. **Choose routes** using 20 prompts per task.
 5. **Check** the chosen routes on the other 10 per task, against always using one strong model. The current routes stay unless the new ones pass.
 
-A new model is a few lines in `preset.json`. Only its own answers are paid for. A preset is a folder: tasks, prompts, models, judge and rules.
+A new model is a few lines in `config/exam.json`. Only its own answers are paid for. Tasks and presets were later split into a library: see 006.
 
 ## Comparing strategies
 A strategy is a model choice for every prompt, plus what it costs to choose. Every model has already answered every prompt, so comparing strategies is a lookup. Labelling costs are included.
 
 - **Labels** come from the preset's own task list, so a new task needs no code.
 - **No budget:** recommend the cheapest strategy that is very unlikely to be more than 10 points worse than the best one.
-- **With a budget:** the best quality that fits, found by checking every mix of models. It is compared with the best single model that also fits.
+- **With a budget:** the best quality that fits (see 006 for how, and for the quality setting). It is compared with the best single model that also fits.
 - **What if:** `exam/whatif.py` answers for any mix of models and budget from a saved table of the choosing prompts only, so trying many situations never touches the unseen ones. A mix is swapped for another only if that one is better and cheaper. Ties go to the models that are best at their tasks.
 - The strategy is picked on the choosing prompts. Only that one is then scored on the unseen prompts.
 

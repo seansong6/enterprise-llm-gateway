@@ -10,9 +10,12 @@ Usage, in order:
   python -m exam human             grade a few of those yourself, without seeing names or the judge's marks
   python -m exam labels --go       the labelling model sorts every prompt (paid, about a cent)
   python -m exam compare           compare strategies, check the best one on unseen prompts (free)
-  python -m exam compare --budget 5    the same, for at most $5 per 1,000 prompts (free)
+  python -m exam compare --budget 5    the best quality for at most $5 per 1,000 prompts (free)
+  python -m exam compare --within 3    the cheapest within 3 points of GPT-5, or of --against MODEL (free)
+  python -m exam publish           save the scores the app's What if page uses, for every preset that is ready (free)
 
-Add --preset NAME to use another folder in presets/. Add --neat to use the tidy wording instead of
+Add --preset NAME to choose from presets/. Tasks are shared, so one that is already answered costs nothing
+in another preset. Add --neat to use the tidy wording instead of
 the messy one: answers are kept apart, but the spending cap is shared.
 """
 import argparse
@@ -24,8 +27,8 @@ from gateway.openrouter import BadKey, BudgetExceeded, read_key, worst_cost
 
 from . import labeller, sandbox, whatif
 from .collect import budget_for, collect, load, sender
-from .grade import grade_by_tests, judge_text, read_marks, score_marks
-from .preset import Preset
+from .grade import NOT_STATED, check_answer, grade_by_answer, grade_by_tests, judge_text, plain, read_marks, score_marks
+from .preset import Preset, names
 from .routes import average, final_check
 from .strategies import Table, advise, keyword_labels, shares, strategies
 
@@ -37,6 +40,10 @@ def check(preset):
     print("Sandbox: every escape attempt was stopped")
     problems = []
     for task, name, p in preset.all():
+        if preset.tasks[task]["graded_by"] == "answer":
+            problem = check_exact(p)
+            if problem:
+                problems.append(f"{name}: {problem}")
         if preset.tasks[task]["graded_by"] != "tests":
             continue
         passed, why = sandbox.passes_tests(p["solution"], p["tests"])
@@ -48,7 +55,22 @@ def check(preset):
         print(f"{task}: {len(prompts)} prompts, graded by {preset.tasks[task]['graded_by']}")
     if problems:
         raise SystemExit("\n".join(problems))
-    print("The exam is sound: every solution passes and every broken version fails.")
+    print("The exam is sound: every solution gives the right answer and every broken version fails.")
+
+
+def check_exact(p):
+    """Work the answer out again where there is a solution. Otherwise make sure it is really in the data."""
+    rule = p["answer"]
+    if "solution" in p:
+        ended, text = sandbox.run(f"DATA = {p.get('data', '')!r}\n{p['solution']}")
+        if ended != "finished":
+            return f"the solution {ended}: {text.strip()[-150:]}"
+        ok, why = check_answer(rule, text.strip())
+        return None if ok else f"the solution disagrees: {why}"
+    check_answer(rule, "1")  # raises if the rule can't be read
+    if rule.startswith("text ") and not any(f" {plain(a)} " in f" {plain(p['data'])} " for a in rule[5:].partition(" but not ")[0].split(" | ")):
+        return "the answer is not in the data"
+    return None
 
 
 def answer_jobs(preset, first=None, only=None):
@@ -78,7 +100,8 @@ def plan(preset, first=None):
     judge = preset.settings["judge"]
     count = len(judged(preset)) * len(preset.models)
     worst = count * worst_cost(judge, "x" * 8000, judge["max_output_tokens"])
-    print(f"  judge {judge['name']:<18} at most about ${worst:.2f} for {count} answers")
+    if count:
+        print(f"  judge {judge['name']:<18} at most about ${worst:.2f} for {count} answers")
     print(f"Those are worst cases. Hard cap for everything: ${budget.cap:.2f}, used so far ${budget.spent:.4f}")
 
 
@@ -99,6 +122,8 @@ def run_judge(preset, key, send=None):
             if answers[name, model]["status"] == "answered":  # no complete answer scores 0 without a judge
                 lists[name] = preset.tasks[task]["checklist"]
                 jobs.append((name, model, judge, judge_text(preset.said(p), p["key point"], answers[name, model]["text"], lists[name])))
+    if not judged(preset):
+        return print("Nothing in this preset needs a judge.")
     if not jobs:
         raise SystemExit("Collect the answers first: python -m exam answers --go")
     checklists = {json.dumps(sorted(c)): c for c in lists.values()}
@@ -167,6 +192,8 @@ def all_scores(preset, answers):
                 raise SystemExit("Some answers are missing. Run: python -m exam answers --go")
             if rules["graded_by"] == "tests":
                 to_run[name, model] = (p, answer)
+            elif rules["graded_by"] == "answer":
+                scores[name, model] = grade_by_answer(p, answer)
             elif answer["status"] != "answered":
                 scores[name, model] = (0.0, "no complete answer")
             elif "marks" not in marks.get((name, model), {}):
@@ -198,19 +225,23 @@ def label_sets(preset):
     return sets
 
 
-def build(preset, scores, answers, budget=None):
+def build(preset, scores, answers, budget=None, within=None, against=None):
     """Choose routes and a strategy on the choosing prompts. Only then look at the unseen ones."""
     settings, models = preset.settings, list(preset.models)
     seen, labels = Table(preset, scores, answers, 0), label_sets(preset)
     limit = None if budget is None else budget / 1000
-    advice = advise(seen, labels, settings["baseline"], limit)
+    against = against or settings["baseline"]
+    floor = None if within is None else seen.play(seen.always(against))["quality"] - within / 100
+    advice = advise(seen, labels, settings["baseline"], limit, floor)
     routes, reasons, plays, pick = advice["routes"], advice["reasons"], advice["plays"], advice["pick"]
-    baseline = settings["baseline"]
-    if limit is not None:  # compare with the best single model that fits the budget
+    baseline, rules = against, settings["final_check"]
+    if within is not None:  # the person chose how much quality to give up
+        rules = {"average_drop": within / 100, "task_drop": max(rules["task_drop"], 2 * within / 100)}
+    elif limit is not None:  # compare with the best single model that fits the budget
         singles = {m: plays[f"Always {m}"][0] for m in models if plays[f"Always {m}"][0]["cost"] is not None and plays[f"Always {m}"][0]["cost"] <= limit}
         baseline = min(singles, key=lambda m: (-singles[m]["quality"], singles[m]["cost"])) if singles else None
     report = {
-        "preset": preset.name, "models": models, "judge": settings["judge"]["name"], "budget_per_1000": budget, "baseline": baseline,
+        "preset": preset.name, "models": models, "judge": settings["judge"]["name"], "budget_per_1000": budget, "within_points": within, "baseline": baseline,
         "routes": routes, "choosing": reasons, "recommended": pick,
         "right_labels": {n: average([float(l[name] == task) for task, name, _ in preset.all()]) for n, (l, _) in labels.items()},
         "strategies": [{"name": n, "usable": ok, "quality": r["quality"], "tasks": r["tasks"],
@@ -220,7 +251,7 @@ def build(preset, scores, answers, budget=None):
         unseen = Table(preset, scores, answers, 1)
         picks, cost, _ = strategies(unseen, routes, labels, settings["baseline"])[pick]
         new, old = unseen.play(picks, cost), unseen.play(unseen.always(baseline))
-        report["final"] = final_check(new["scores"], old["scores"], new["cost"], old["cost"], settings["final_check"], shares(preset), limit) | {
+        report["final"] = final_check(new["scores"], old["scores"], new["cost"], old["cost"], rules, shares(preset), limit) | {
             "new_scores": new["tasks"], "old_scores": old["tasks"],
             "new_cost_per_1000": None if new["cost"] is None else 1000 * new["cost"],
             "old_cost_per_1000": None if old["cost"] is None else 1000 * old["cost"]}
@@ -244,10 +275,10 @@ def show(report, uses):
     print("  Right labels: " + ", ".join(f"{n} {v:.0%}" for n, v in report["right_labels"].items()))
     print("  These prompts were written for one task each, so labelling real ones will be harder.")
     if len(report["right_labels"]) == 1:
-        print("  The model's own labels are not collected yet. Run: python -m exam labels --go")
+        print("  The labelling model's labels are not collected yet. Run: python -m exam labels --go")
     f = report["final"]
     if not f:
-        return print("\nRESULT: nothing fits that budget.")
+        return print("\nRESULT: nothing fits those limits.")
     print(f"\nCHECK ON UNSEEN PROMPTS: {report['recommended']}, against always using {report['baseline']}")
     for t in f["new_scores"]:
         print(f"  {t:<10}{f['new_scores'][t]:>6.0%}   was {f['old_scores'][t]:.0%}")
@@ -279,29 +310,45 @@ def with_list_prices(preset, answers):
     return out
 
 
-def compare(preset, budget=None):
+def compare(preset, budget=None, within=None, against=None):
     preset.freeze()
-    budget = preset.settings.get("budget_per_1000") if budget is None else budget
     answers = with_list_prices(preset, load(preset.out / "answers.jsonl"))
     scores = all_scores(preset, answers)
     judge = preset.settings["judge"]
-    report = build(preset, scores, answers, budget) | {
+    report = build(preset, scores, answers, budget, within, against) | {
         "judge_agreement": judge_agreement(preset, answers),
         "judge_related_to": [m for m, s in preset.models.items() if s["maker"] == judge["maker"]]}
     # A new check is counted when something that affects it changes, not when the same report is shown again.
     labels = {n: sorted(l.items()) for n, (l, _) in label_sets(preset).items()}
-    setup = hashlib.sha256(json.dumps([preset.settings, budget, labels, sorted((k, v[0]) for k, v in scores.items())], sort_keys=True).encode()).hexdigest()
+    setup = hashlib.sha256(json.dumps([preset.key, preset.settings, budget, within, against, labels, sorted((k, v[0]) for k, v in scores.items())], sort_keys=True).encode()).hexdigest()
     history = preset.out / "checks.jsonl"
     past = [json.loads(line)["setup"] for line in history.read_text().splitlines()] if history.exists() else []
     if setup not in past and report["final"]:
         with history.open("a") as f:
             f.write(json.dumps({"setup": setup, "strategy": report["recommended"], "passed": report["final"]["passed"]}) + "\n")
         past.append(setup)
-    (preset.out / "report.json").write_text(json.dumps(report | {"times_unseen_used": len(past)}, indent=2) + "\n")
-    (preset.out / "scores.json").write_text(json.dumps([{"prompt": p, "model": m, "score": s, "reason": why} for (p, m), (s, why) in scores.items()], indent=1) + "\n")
-    (preset.out / "table.json").write_text(json.dumps(whatif.export(preset, scores, answers, label_sets(preset)), indent=1) + "\n")
+    preset.reports.mkdir(parents=True, exist_ok=True)
+    (preset.reports / "report.json").write_text(json.dumps(report | {"times_unseen_used": len(past)}, indent=2) + "\n")
+    (preset.reports / "scores.json").write_text(json.dumps([{"prompt": p, "model": m, "score": s, "reason": why} for (p, m), (s, why) in scores.items()], indent=1) + "\n")
     show(report, len(past))
     return report
+
+
+def publish(root=None, out=None, path=whatif.SAVED):
+    """Every preset whose tasks are all answered and graded goes into the table the app reads."""
+    table = {}
+    for name in names(root):
+        preset = Preset(name, root, out)
+        try:
+            answers = with_list_prices(preset, load(preset.out / "answers.jsonl"))
+            scores = all_scores(preset, answers)
+        except SystemExit:
+            table = whatif.add_waiting(table, preset)
+            print(f"{preset.name}: not ready, some answers are missing")
+            continue
+        table = whatif.add(table, preset, scores, answers, label_sets(preset))
+        print(f"{preset.name}: ready, with {len(label_sets(preset))} ways to label")
+    path.write_text(json.dumps(table, indent=1) + "\n")
 
 
 def status(preset):
@@ -322,20 +369,28 @@ def status(preset):
 
 def main():
     parser = argparse.ArgumentParser(prog="python -m exam", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("step", choices=["check", "plan", "answers", "status", "judge", "human", "labels", "compare"])
-    parser.add_argument("--preset", default="tech")
+    parser.add_argument("step", choices=["check", "plan", "answers", "status", "judge", "human", "labels", "compare", "publish"])
+    parser.add_argument("--preset", default="software", choices=names())
     parser.add_argument("--neat", action="store_true", help="use the tidy wording of the prompts")
     parser.add_argument("--go", action="store_true", help="make the paid calls")
     parser.add_argument("--first", type=int, help="with plan or answers: only this many prompts per task")
     parser.add_argument("--only", help="with answers: just these models, separated by commas")
     parser.add_argument("--budget", type=float, help="with compare: dollars per 1,000 prompts")
+    parser.add_argument("--within", type=float, help="with compare: points of quality you would give up")
+    parser.add_argument("--against", help="with --within: the model to measure from, GPT-5 unless you say")
     args = parser.parse_args()
     if (args.first is not None and args.first < 1) or (args.budget is not None and not 0 < args.budget < float("inf")):
         parser.error("--first and --budget must be above 0")
+    if args.within is not None and not 0 <= args.within <= 100:
+        parser.error("--within must be from 0 to 100")
+    if args.step == "publish":
+        return publish()
     preset = Preset(args.preset, neat=args.neat)
     only = args.only.split(",") if args.only else None
     if only and not set(only) <= set(preset.models):
         parser.error(f"--only must be from: {', '.join(preset.models)}")
+    if args.against and args.against not in preset.models:
+        parser.error(f"--against must be one of: {', '.join(preset.models)}")
     try:
         if args.step in ("answers", "judge", "labels"):
             if not args.go:
@@ -348,7 +403,7 @@ def main():
         if args.step == "plan":
             return plan(preset, args.first)
         if args.step == "compare":
-            return compare(preset, args.budget) and None
+            return compare(preset, args.budget, args.within, args.against) and None
         {"check": check, "status": status, "human": human}[args.step](preset)
     except (BadKey, BudgetExceeded, sandbox.SandboxProblem) as stop:
         raise SystemExit(str(stop))

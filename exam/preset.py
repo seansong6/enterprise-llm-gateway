@@ -1,8 +1,9 @@
-"""Read a preset: its settings, and its prompts from one Markdown file per task.
+"""Read a preset, and the tasks it uses from the library in tasks/.
 
 Each prompt looks like this. Code tasks have solution and tests, debug adds broken,
-and judged tasks have key point instead. messy asks for the same thing the way people
-really type. Any code is pasted after it, or where it says [code].
+judged tasks have key point instead, and tasks with one right answer have answer, usually
+with data and a solution that works it out. messy asks the way people really type. Any code
+or data is pasted after it, or where it says [code]. prompt is the neat wording, if there is one.
 
     ## write-01
     ### messy
@@ -17,8 +18,15 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NEEDS = {"tests": {"prompt", "solution", "tests"}, "judge": {"prompt", "key point"}}
-CODE_ONLY = "\n\nReply with the complete code in one Python code block. Use only the standard library."
+NEEDS = {"tests": {"solution", "tests"}, "judge": {"key point"}, "answer": {"answer"}}
+ENDINGS = {
+    "tests": "\n\nReply with the complete code in one Python code block. Use only the standard library.",
+    "answer": "\n\nFinish with one line that starts with ANSWER: and has only the final answer. If the information isn't there, write ANSWER: not stated",
+}
+
+
+def names(root=None):
+    return sorted(p.stem for p in (Path(root or ROOT) / "presets").glob("*.json"))
 
 
 def unfence(text):
@@ -38,15 +46,26 @@ def read_prompts(text):
 
 
 class Preset:
-    def __init__(self, name, folder=None, out=None, neat=False):
-        self.name, self.neat = name + (" (neat wording)" if neat else ""), neat
-        self.folder = Path(folder or ROOT / "presets" / name)
-        base = Path(out or ROOT / "results" / "exam" / name)
-        self.ledger = base / "spending.jsonl"  # both wordings share one spending cap
+    """What one kind of company needs: some tasks from the library, and how common each one is.
+
+    Answers, marks and spending are shared by every preset, so a task is only ever paid for once.
+    """
+    def __init__(self, name, root=None, out=None, neat=False):
+        root = Path(root or ROOT)
+        if not re.fullmatch(r"[a-z0-9-]+", name) or not (root / "presets" / f"{name}.json").exists():
+            raise ValueError(f"There is no preset called {name}. Choose from: {', '.join(names(root))}")
+        chosen = json.loads((root / "presets" / f"{name}.json").read_text())
+        self.settings = json.loads((root / "config" / "exam.json").read_text()) | {k: v for k, v in chosen.items() if k != "tasks"}
+        self.key, self.name, self.neat = name, chosen["name"] + (" (neat wording)" if neat else ""), neat
+        base = Path(out or ROOT / "results" / "exam")
+        self.ledger = base / "spending.jsonl"  # everything shares one spending cap
         self.out = base / "neat" if neat else base
-        self.settings = json.loads((self.folder / "preset.json").read_text())
-        self.models, self.tasks = self.settings["models"], self.settings["tasks"]
-        self.prompts = {t: read_prompts((self.folder / f"{t}.md").read_text()) for t in self.tasks}
+        self.reports = self.out / name
+        self.models, self.tasks, self.prompts = self.settings["models"], {}, {}
+        for task, share in chosen["tasks"].items():
+            folder = root / "tasks" / task
+            self.tasks[task] = json.loads((folder / "task.json").read_text()) | {"share": share}
+            self.prompts[task] = read_prompts((folder / "prompts.md").read_text())
         self.check()
 
     def check(self):
@@ -60,19 +79,18 @@ class Preset:
             if set(plan) != set(self.tasks) or not set(plan.values()) <= set(self.models):
                 raise ValueError(f"my_routes {name}: give every task one of the models")
         for task, rules in self.tasks.items():
-            if not rules.get("share", 1) > 0:
+            if not rules["share"] > 0:
                 raise ValueError(f"{task}: share must be above 0")
             if rules["graded_by"] not in NEEDS:
-                raise ValueError(f"{task}: graded_by must be tests or judge")
+                raise ValueError(f"{task}: graded_by must be one of {', '.join(NEEDS)}")
             for name, p in self.prompts[task].items():
-                needs = NEEDS[rules["graded_by"]] | (set() if self.neat else {"messy"})
-                missing = {k for k in needs if not p.get(k)}
+                missing = {k for k in NEEDS[rules["graded_by"]] | {"messy"} if not p.get(k)}
                 if missing:
                     raise ValueError(f"{name} has no {', '.join(sorted(missing))}")
             if len(self.prompts[task]) <= self.settings["prompts_for_choosing"]:
                 raise ValueError(f"{task} has no prompts left over for the final check")
-        names = [n for p in self.prompts.values() for n in p]
-        if len(set(names)) != len(names):
+        found = [n for p in self.prompts.values() for n in p]
+        if len(set(found)) != len(found):
             raise ValueError("Two tasks share a prompt name")
 
     def all(self):
@@ -86,30 +104,33 @@ class Preset:
         return names[:n], names[n:]
 
     def ask(self, task, p):
-        """Exactly what a model is sent. Solutions, tests and key points are never included."""
-        return self.said(p) + (CODE_ONLY if self.tasks[task]["graded_by"] == "tests" else "")
+        """Exactly what a model is sent. Solutions, tests, answers and key points are never included."""
+        return self.said(p) + ENDINGS.get(self.tasks[task]["graded_by"], "")
 
     def said(self, p):
-        """The person's own words and code. A labeller sees only this: the added code instruction would give the task away."""
-        if self.neat:
+        """The person's own words, code and data. A labeller sees only this: the added ending would give the task away."""
+        if self.neat and "prompt" in p:
             return p["prompt"] + (f"\n\n```python\n{p['broken']}\n```" if "broken" in p else "")
-        pasted = re.search(r"```\w*\n(.*?)\n```", p["prompt"], re.DOTALL)
-        code = p.get("broken") or (pasted.group(1) if pasted else "")
+        pasted = re.search(r"```\w*\n(.*?)\n```", p.get("prompt", ""), re.DOTALL)
+        code = p.get("broken") or p.get("data") or (pasted.group(1) if pasted else "")
         if "[code]" in p["messy"]:
             return p["messy"].replace("[code]", code)
         return p["messy"] + (f"\n\n{code}" if code else "")
 
-    def fingerprint(self):
-        """Changes if any prompt, test or checklist changes. Models, definitions, keywords and shares may change freely."""
-        graded = {t: [rules["graded_by"], rules.get("checklist")] for t, rules in self.tasks.items()}
-        parts = [self.neat, self.prompts, graded, self.settings["prompts_for_choosing"], self.settings["max_output_tokens"]]
+    def fingerprint(self, task):
+        """Changes if the task's prompts, tests or checklist change. Models, definitions and keywords may change freely."""
+        rules = self.tasks[task]
+        parts = [self.neat, self.prompts[task], rules["graded_by"], rules.get("checklist"),
+                 self.settings["prompts_for_choosing"], self.settings["max_output_tokens"]]
         return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
 
     def freeze(self):
-        lock, now = self.out / "frozen.json", self.fingerprint()
-        if lock.exists():
-            if json.loads(lock.read_text())["prompts"] != now:
-                raise SystemExit("The prompts, tests or checklist changed after answers were collected. Undo that, or move the results folder away and start again.")
-        else:
-            self.out.mkdir(parents=True, exist_ok=True)
-            lock.write_text(json.dumps({"prompts": now}) + "\n")
+        """Each task is frozen by its first answer. Adding another task changes nothing for the rest."""
+        lock = self.out / "frozen.json"
+        saved = json.loads(lock.read_text()) if lock.exists() else {"tasks": {}}
+        changed = [t for t in self.tasks if saved["tasks"].get(t, self.fingerprint(t)) != self.fingerprint(t)]
+        if changed:
+            raise SystemExit(f"Changed after answers were collected: {', '.join(changed)}. Undo that, or add the new version as a new task.")
+        saved["tasks"] |= {t: self.fingerprint(t) for t in self.tasks}
+        self.out.mkdir(parents=True, exist_ok=True)
+        lock.write_text(json.dumps(saved, indent=2) + "\n")

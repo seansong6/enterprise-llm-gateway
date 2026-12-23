@@ -71,8 +71,9 @@
   <section id="page-whatif" class="wrap page" hidden>
     <header class="intro">
       <h1 tabindex="-1">What should this company use?</h1>
-      <p class="lede">Choose which models a tech company allows and what it can spend. The answer changes with its limits.</p>
+      <p class="lede">Choose the kind of team, the models it allows, and what matters more: cost or quality.</p>
     </header>
+    <div class="presets" id="presets" role="group" aria-label="Kind of team"></div>
     <div class="examples situations" id="situations"><span>Try</span></div>
     <div class="limits">
       <fieldset class="allowed"><legend>Models allowed</legend><div id="allowed"></div></fieldset>
@@ -80,6 +81,12 @@
         <label for="budget">Budget for 1,000 prompts</label>
         <output id="budget-text" for="budget"></output>
         <input type="range" id="budget" min="0" step="1">
+      </div>
+      <div class="spend">
+        <label for="within">Quality to give up</label>
+        <output id="within-text" for="within"></output>
+        <input type="range" id="within" min="0" step="1">
+        <label class="against">Measured from <select id="against"></select></label>
       </div>
     </div>
     <div id="advice" aria-live="polite"></div>

@@ -2,37 +2,34 @@
 
 A strategy is a choice of model for every prompt, plus what it costs to make that choice.
 """
-from itertools import product
-
 from .labeller import UNSURE, keyword_label
 from .routes import average, cheapest_close_enough, choose, likely_range
 
 FITS_LIMIT = 1e-12
-MOST_PLANS = 5000  # above this, plan with best_within_budget instead of trying every plan
 
 
 def shares(preset):
     """How common each task is at this company. Equal unless the preset says otherwise."""
-    raw = {t: rules.get("share", 1) for t, rules in preset.tasks.items()}
+    raw = {t: rules["share"] for t, rules in preset.tasks.items()}
     return {t: v / sum(raw.values()) for t, v in raw.items()}
 
 
-def best_within_budget(options, budget):
-    """options: {task: {model: (quality, cost)}}, already multiplied by each task's share.
+def frontier(options, start=(0.0, 0.0)):
+    """Every plan worth considering: no other plan is at least as good and cheaper.
 
-    Returns the best {task: model} whose total cost fits, or None. It looks at every
-    combination, dropping any that another one beats on both quality and cost.
+    options: {task: {model: (quality, cost)}}, already multiplied by how common each task is.
+    start: (cost, quality) that every plan has anyway. Returns [(cost, quality, {task: model})], cheapest first.
     """
-    kept = [(0.0, 0.0, {})]
+    kept = [(*start, {})]
     for task, models in options.items():
         combined = [(cost + c, quality + q, {**picks, task: m}) for cost, quality, picks in kept
-                    for m, (q, c) in models.items() if c is not None and cost + c <= budget + FITS_LIMIT]
-        kept, best = [], -1.0
+                    for m, (q, c) in models.items() if c is not None]
+        kept, best = [], float("-inf")
         for row in sorted(combined, key=lambda r: (r[0], -r[1])):
             if row[1] > best + 1e-12:
                 kept.append(row)
                 best = row[1]
-    return max(kept, key=lambda r: (r[1], -r[0]))[2] if kept else None
+    return kept
 
 
 class Table:
@@ -65,22 +62,39 @@ class Table:
         return {p: routes[labels[p]][0] if labels[p] != UNSURE else fallback for prompts in self.prompts.values() for p in prompts}
 
 
-def exam_routes(table, models, limit, budget):
+def exam_routes(table, models, limit):
     """{task: [first choice, fallbacks...]} and the reasons, from the choosing prompts only."""
     routes, reasons = {}, {}
     for task in table.prompts:
         routes[task], reasons[task] = choose({m: table.task_scores(task, m) for m in models},
                                              {m: table.task_cost(task, m) for m in models}, limit)
-    if budget is not None:
-        options = {t: {m: (table.share[t] * average(table.task_scores(t, m)),
-                           None if table.task_cost(t, m) is None else table.share[t] * table.task_cost(t, m)) for m in models} for t in table.prompts}
-        picks = best_within_budget(options, budget)
-        if picks is None:
-            return None, reasons
-        for task, first in picks.items():
-            rest = sorted((m for m in models if m != first), key=lambda m: -average(table.task_scores(task, m)))
-            routes[task] = [first] + rest
     return routes, reasons
+
+
+def labelled_plans(table, models, labels, label_cost, fallback):
+    """The frontier of plans when these labels decide. Labelling mistakes are already in the numbers."""
+    fixed = [label_cost, 0.0]
+    totals = {t: {m: [0.0, 0.0] for m in models} for t in table.prompts}
+    reached = set()
+    for task, prompts in table.prompts.items():
+        weight = table.share[task] / len(prompts)
+        for p in prompts:
+            for m in ([fallback] if labels[p] == UNSURE else models):
+                cost, score = table.answers[p, m].get("cost"), weight * table.scores[p, m][0]
+                if labels[p] == UNSURE:
+                    if cost is None:
+                        return []
+                    fixed = [fixed[0] + weight * cost, fixed[1] + score]
+                    continue
+                reached.add(labels[p])
+                total = totals[labels[p]][m]
+                total[0] += score
+                total[1] = None if total[1] is None or cost is None else total[1] + weight * cost
+    for task in table.prompts:
+        if task not in reached:  # no label ever leads here, so just use the model that is best at it
+            best = max(models, key=lambda m: average(table.task_scores(task, m)))
+            totals[task] = {best: totals[task][best]}
+    return frontier({t: {m: tuple(v) for m, v in by.items()} for t, by in totals.items()}, tuple(fixed))
 
 
 def strategies(table, routes, label_sets, fallback):
@@ -152,19 +166,64 @@ def keyword_labels(preset):
     return {name: keyword_label(preset.said(p), preset.tasks) for _, name, p in preset.all()}
 
 
-def recommend(results, table, limit, budget):
-    """The strategy to test on unseen prompts. results: {name: (played, usable)}.
-
-    With a budget: the best quality that fits it. Without one: the cheapest that is very
-    unlikely to be more than `limit` worse than the best strategy.
-    """
-    usable = {n: r for n, (r, ok) in results.items() if ok and r["cost"] is not None}
-    if budget is not None:
-        fits = {n: r for n, r in usable.items() if r["cost"] <= budget + FITS_LIMIT}
-        return min(fits, key=lambda n: (-round(fits[n]["quality"], 9), fits[n]["cost"], n)) if fits else None
+def recommend(plays, table, limit):
+    """With no wishes given: the cheapest strategy that is very unlikely to be more than `limit` worse than the best one."""
+    usable = {n: r for n, (r, ok) in plays.items() if ok and r["cost"] is not None}
     if not usable:
         return None
     order = list(table.prompts)
     flat = {n: [s for t in order for s in r["scores"][t]] for n, r in usable.items()}
     weights = [table.share[t] / len(table.prompts[t]) for t in order for _ in table.prompts[t]]
     return cheapest_close_enough(flat, {n: r["cost"] for n, r in usable.items()}, weights, limit)
+
+
+def advise(table, label_sets, fallback, budget=None, floor=None):
+    """The best strategy for these models, from the choosing prompts only.
+
+    budget: most dollars per prompt. floor: lowest average quality. With a floor, the cheapest that reaches it.
+    With only a budget, the best quality that fits. With neither, recommend() decides, and its plan is swapped
+    for any plan that is both better and cheaper.
+    Returns {"pick", "routes", "reasons", "plays"}.
+    """
+    preset = table.preset
+    models, limits = list(preset.models), preset.settings
+    routes, reasons = exam_routes(table, models, limits["route_limit"])
+
+    def play(plan):
+        return {n: (table.play(picks, cost), usable) for n, (picks, cost, usable) in strategies(table, plan, label_sets, fallback).items() if cost is not None}
+
+    plays = play(routes)
+    plans = [(cost, quality, f"{name} + exam routes", plan) for name, (labels, label_cost) in label_sets.items() if label_cost is not None
+             for cost, quality, plan in labelled_plans(table, models, labels, label_cost, fallback)]
+    if budget is None and floor is None:
+        pick = recommend(plays, table, limits["strategy_limit"])
+        if pick is None or not pick.endswith(" + exam routes"):
+            return {"pick": pick, "routes": routes, "reasons": reasons, "plays": plays}
+        now = plays[pick][0]
+        found = [c for c in plans if c[0] <= now["cost"] + FITS_LIMIT and c[1] >= now["quality"] - 1e-9]
+        best = min(found, key=lambda c: (-round(c[1], 9), round(c[0], 12)), default=None)
+    else:
+        whole = [(r["cost"], r["quality"], n, None) for n, (r, ok) in plays.items() if ok and r["cost"] is not None and not n.endswith(" + exam routes")]
+        found = [c for c in whole + plans if (budget is None or c[0] <= budget + FITS_LIMIT) and (floor is None or c[1] >= floor - 1e-9)]
+        def rank(c):
+            cost, quality = round(c[0], 12), -round(c[1], 9)
+            return ((quality, cost) if floor is None else (cost, quality)) + (c[3] is not None,)  # on a tie, the simpler one
+        best = min(found, key=rank, default=None)
+        pick = None
+    if best:
+        pick = best[2]
+        if best[3]:
+            routes = {t: [m] + sorted((x for x in models if x != m), key=lambda x: -average(table.task_scores(t, x))) for t, m in best[3].items()}
+            plays = play(routes)
+        elif pick.startswith("Always "):
+            only = pick.removeprefix("Always ")
+            routes = {t: [only] + [m for m in order if m != only] for t, order in routes.items()}
+    return {"pick": pick, "routes": routes, "reasons": reasons, "plays": plays}
+
+
+def _price(answer):
+    return float("inf") if answer.get("cost") is None else answer["cost"]
+
+
+def keyword_labels(preset):
+    return {name: keyword_label(preset.said(p), preset.tasks) for _, name, p in preset.all()}

@@ -1,0 +1,31 @@
+{
+  "definition": "has code and wants to understand it, not change it",
+  "keywords": [
+    "\\b(why|explain)\\b",
+    "what (does|is|order)",
+    "how does"
+  ],
+  "graded_by": "judge",
+  "checklist": {
+    "correct": {
+      "weight": 3,
+      "ask": "Is everything it says about this code true?"
+    },
+    "specific": {
+      "weight": 3,
+      "ask": "Does it get across the key point given below?"
+    },
+    "answers": {
+      "weight": 2,
+      "ask": "Does it answer the question that was asked, near the start?"
+    },
+    "uses_code": {
+      "weight": 1,
+      "ask": "Does it point to the actual lines, names or values involved?"
+    },
+    "clear": {
+      "weight": 1,
+      "ask": "Could a new teammate follow it without wading through things they did not ask about?"
+    }
+  }
+}

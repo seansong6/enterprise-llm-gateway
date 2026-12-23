@@ -1,0 +1,20 @@
+{
+  "about": "Settings for every exam: the models, the judge and the limits. Tasks live in tasks/, and presets/ picks from them.",
+  "baseline": "gpt-5",
+  "labeller": "qwen3-235b-a22b-2507",
+  "models": {
+    "gpt-5": {"api_name": "openai/gpt-5", "length_setting": "max_completion_tokens", "max_price_in": 1.25, "max_price_out": 10.0, "maker": "openai", "runs_at": "outside provider"},
+    "gemma-4-31b": {"api_name": "google/gemma-4-31b-it", "length_setting": "max_tokens", "max_price_in": 0.15, "max_price_out": 0.5, "maker": "google", "runs_at": "outside provider"},
+    "qwen3-235b-a22b-2507": {"api_name": "qwen/qwen3-235b-a22b-2507", "length_setting": "max_tokens", "max_price_in": 0.15, "max_price_out": 0.9, "maker": "qwen", "runs_at": "outside provider"},
+    "deepseek-v4.1-flash": {"api_name": "deepseek/deepseek-v4.1-flash-1214", "length_setting": "max_tokens", "max_price_in": 0.05, "max_price_out": 0.5, "maker": "deepseek", "runs_at": "outside provider"}
+  },
+  "judge": {"name": "gemini-helium", "api_name": "google/gemini-helium", "length_setting": "max_tokens", "max_price_in": 1.5, "max_price_out": 7.5, "maker": "google", "max_output_tokens": 3000, "reasoning_effort": "low"},
+  "max_output_tokens": 8000,
+  "timeout_seconds": 300,
+  "spending_cap": 12.0,
+  "prompts_for_choosing": 20,
+  "route_limit": 0.20,
+  "strategy_limit": 0.10,
+  "final_check": {"average_drop": 0.05, "task_drop": 0.10},
+  "human_answers": 10
+}

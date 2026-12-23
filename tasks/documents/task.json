@@ -1,0 +1,7 @@
+{
+  "definition": "asks a question that company documents they give should answer",
+  "keywords": [
+    "\\b(policy|handbook|contract|guide|summary)\\b"
+  ],
+  "graded_by": "answer"
+}

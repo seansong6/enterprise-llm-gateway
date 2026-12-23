@@ -11,14 +11,13 @@ from pathlib import Path
 from exam import __main__ as exam
 from exam import sandbox
 from exam.collect import collect, load
-from exam.grade import extract_code, judge_text, read_marks
-from exam.preset import ROOT, Preset, read_prompts
+from exam.grade import check_answer, extract_code, final_line, grade_by_answer, judge_text, read_marks
+from exam.preset import ROOT, Preset, names, read_prompts
 from exam.labeller import UNSURE, keyword_label, read_label, request, version
 from exam.routes import choose, final_check
-from exam.strategies import best_within_budget
+from exam.strategies import frontier
 from gateway.openrouter import Budget, BudgetExceeded
 
-TECH = ROOT / "presets" / "tech"
 RULES = {"average_drop": 0.05, "task_drop": 0.10}
 
 
@@ -28,8 +27,7 @@ def reply(text, cost=0.001):
 
 class PresetTests(unittest.TestCase):
     def test_models_never_see_the_answers(self):
-        for neat in (False, True):
-            p = Preset("tech", neat=neat)
+        for p in [Preset(n) for n in names()] + [Preset("software", neat=True)]:
             for task, name, q in p.all():
                 sent = p.ask(task, q)
                 for hidden in ("solution", "tests", "key point"):
@@ -37,7 +35,7 @@ class PresetTests(unittest.TestCase):
                         self.assertNotIn(q[hidden], sent, name)
 
     def test_messy_prompts_keep_the_code_and_the_tested_errors(self):
-        p, neat = Preset("tech"), Preset("tech", neat=True)
+        p, neat = Preset("software"), Preset("software", neat=True)
         for task, name, q in p.all():
             said = p.said(q)
             self.assertNotIn("```", said, name)
@@ -51,7 +49,7 @@ class PresetTests(unittest.TestCase):
                 self.assertIn(re.search(r"(?:def|class) (\w+)", q["solution"][q["solution"].rfind("\nclass ") + 1 if "class " in q["solution"] else 0:]).group(1), said, name)
 
     def test_split_is_stable_and_separate(self):
-        p = Preset("tech")
+        p = Preset("software")
         for task in p.tasks:
             chosen, unseen = p.split(task)
             self.assertEqual((len(chosen), len(unseen), set(chosen) & set(unseen)), (20, 10, set()))
@@ -77,6 +75,31 @@ class GradeTests(unittest.TestCase):
         self.assertEqual(read_marks('ok: {"a": {"mark": "good"}, "b": {"mark": "fail"}}', c), {"a": "good", "b": "fail"})
         for bad in ("", "{}", '{"a": {"mark": "good"}}', '{"a": {"mark": "good"}, "b": {"mark": "great"}}', '{"a": "good", "b": "good"}'):
             self.assertIsNone(read_marks(bad, c), bad)
+
+
+class ExactAnswerTests(unittest.TestCase):
+    def ok(self, rule, reply):
+        return grade_by_answer({"answer": rule}, {"status": "answered", "text": reply})[0] == 1
+
+    def test_the_ways_people_write_numbers(self):
+        for rule, reply in (("number 1234.5 within 1%", "so...\n**ANSWER:** $1,234.50"), ("number 120000 within 1%", "ANSWER: 1.2 \u00d7 10^5 Pa"),
+                            ("number -40 exactly", "ANSWER: -$40"), ("number -5.7 within 1%", "ANSWER: \u22125.7%"), ("number 3 exactly", "Answer: 3 trucks"),
+                            ("number 5 exactly", "ANSWER: 4\nWait, recount.\nANSWER: **5**")):
+            self.assertTrue(self.ok(rule, reply), reply)
+
+    def test_wrong_or_missing_answers(self):
+        for rule, reply in (("number 100 within 1%", "ANSWER: 102"), ("number 5 exactly", "It is 5."), ("number 5 exactly", "ANSWER: not stated"),
+                            ("not stated", "ANSWER: probably 12"), ("text mei tanaka but not jonah weiss", "ANSWER: Mei Tanaka or Jonah Weiss"), ("text lin", "ANSWER: Linda")):
+            self.assertFalse(self.ok(rule, reply), reply)
+        self.assertEqual(grade_by_answer({"answer": "not stated"}, {"status": "cut_off", "text": "ANSWER: not stated"})[0], 0)
+
+    def test_text_and_not_stated(self):
+        self.assertTrue(self.ok("text june 30 | 30 june but not march", "ANSWER: June 30, 2027"))
+        self.assertTrue(self.ok("not stated", "**ANSWER: Not stated.**"))
+
+    def test_unreadable_rule_is_an_error(self):
+        with self.assertRaises(ValueError):
+            check_answer("about 5", "5")
 
 
 class RouteTests(unittest.TestCase):
@@ -112,30 +135,51 @@ class LabellerTests(unittest.TestCase):
         self.assertNotEqual(version(self.TASKS), version({"refund": self.TASKS["refund"]}))
 
     def test_labeller_sees_only_what_the_person_wrote(self):
-        p = Preset("tech")
+        p = Preset("software")
         self.assertNotIn("one Python code block", p.said(p.prompts["debug"]["debug-01"]))
 
 
-class BudgetTests(unittest.TestCase):
+class FrontierTests(unittest.TestCase):
     OPTIONS = {"a": {"cheap": (0.2, 1), "good": (0.5, 5)}, "b": {"cheap": (0.4, 1), "good": (0.5, 5)}}
 
     def test_money_goes_where_it_helps_most(self):
-        for budget, expected in ((1, None), (2, ("cheap", "cheap")), (6, ("good", "cheap")), (10, ("good", "good"))):
-            picks = best_within_budget(self.OPTIONS, budget)
-            self.assertEqual(picks and (picks["a"], picks["b"]), expected)
+        plans = frontier(self.OPTIONS)
+        self.assertEqual([(round(c), round(q, 2), p["a"], p["b"]) for c, q, p in plans], [(2, 0.6, "cheap", "cheap"), (6, 0.9, "good", "cheap"), (10, 1.0, "good", "good")])
 
     def test_matches_trying_every_combination(self):
         import itertools, random
         rng = random.Random(1)
-        for _ in range(200):
+        for _ in range(100):
             options = {t: {m: (rng.random(), rng.random()) for m in "wxyz"} for t in "abc"}
-            fits = [sum(options[t][m][0] for t, m in zip("abc", c)) for c in itertools.product("wxyz", repeat=3)
-                    if sum(options[t][m][1] for t, m in zip("abc", c)) <= 1.2]
-            picks = best_within_budget(options, 1.2)
-            self.assertAlmostEqual(sum(options[t][m][0] for t, m in picks.items()), max(fits)) if fits else self.assertIsNone(picks)
+            every = [(sum(options[t][m][1] for t, m in zip("abc", c)), sum(options[t][m][0] for t, m in zip("abc", c))) for c in itertools.product("wxyz", repeat=3)]
+            plans = frontier(options)
+            for limit in (0.6, 1.2, 2):
+                self.assertAlmostEqual(max((q for c, q in every if c <= limit), default=0), max((q for c, q, _ in plans if c <= limit), default=0))
+                self.assertAlmostEqual(min((c for c, q in every if q >= limit), default=9), min((c for c, q, _ in plans if q >= limit), default=9))
 
     def test_unknown_cost_never_fits(self):
-        self.assertIsNone(best_within_budget({"a": {"m": (1, None)}}, 99))
+        self.assertEqual(frontier({"a": {"m": (1, None)}}), [])
+
+
+class LibraryTests(unittest.TestCase):
+    def test_every_preset_loads(self):
+        self.assertEqual(names(), ["business", "engineering", "software", "tech"])
+        for n in names():
+            self.assertTrue(Preset(n).all())
+        with self.assertRaises(ValueError):
+            Preset("../config")
+
+    def test_a_shared_task_is_paid_for_once(self):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+            sent = []
+            def send(body, key):
+                sent.append(1); return reply("ANSWER: 1")
+            exam.collect_answers(Preset("business", out=folder), "k", send)
+            self.assertEqual(len(sent), 240)
+            exam.collect_answers(Preset("engineering", out=folder), "k", send)
+            self.assertEqual(len(sent), 240 + 120)  # only calculate is new
+            frozen = json.loads((Path(folder) / "frozen.json").read_text())["tasks"]
+            self.assertEqual(set(frozen), {"tables", "documents", "calculate"})
 
 
 class CollectTests(unittest.TestCase):
@@ -180,10 +224,11 @@ class WholeExamTests(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory(); self.addCleanup(folder.cleanup)
         self.folder, self.sent = Path(folder.name), []
-        shutil.copytree(TECH, self.folder / "tech")
+        for name in ("config", "presets", "tasks"):
+            shutil.copytree(ROOT / name, self.folder / name)
 
     def preset(self):
-        return Preset("tech", self.folder / "tech", self.folder / "out")
+        return Preset("software", self.folder, self.folder / "out")
 
     def send(self, body, key):
         model, text = body["model"], body["messages"][0]["content"]
@@ -199,18 +244,18 @@ class WholeExamTests(unittest.TestCase):
         cost = {"openai/gpt-5": 0.02, "google/gemma-4-31b-it": 0.003, "qwen/qwen3-235b-a22b-2507": 0.0003}.get(model, 0.0001)
         return reply("WRONG" if wrong else f"```python\n{q['solution']}\n```" if "solution" in q else q["key point"], cost)
 
-    def run_exam(self, budget=None, labels=False):
+    def run_exam(self, budget=None, labels=False, within=None):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             p = self.preset()
             exam.collect_answers(p, "k", self.send); exam.run_judge(p, "k", self.send)
             if labels:
                 exam.run_labels(p, "k", self.send)
-            report = exam.compare(p, budget)
+            report = exam.compare(p, budget, within)
         return report, out.getvalue()
 
     def settings(self, change):
-        path = self.folder / "tech" / "preset.json"
+        path = self.folder / "config" / "exam.json"
         s = json.loads(path.read_text()); change(s); path.write_text(json.dumps(s))
 
     def test_new_model_joins_without_code_changes(self):
@@ -252,6 +297,15 @@ class WholeExamTests(unittest.TestCase):
         report, text = self.run_exam(budget=0.0001, labels=True)
         self.assertIn("nothing fits", text)
 
+    def test_quality_to_give_up_decides_how_cheap_it_gets(self):
+        self.settings(lambda s: s["models"].pop("deepseek-v4.1-flash"))
+        report, _ = self.run_exam(labels=True, within=0)
+        self.assertEqual(report["routes"]["debug"][0], "gpt-5")
+        self.assertTrue(report["final"]["passed"])
+        report, _ = self.run_exam(labels=True, within=40)  # losing all of debug costs a third
+        self.assertEqual(report["recommended"], "Always qwen3-235b-a22b-2507")
+        self.assertEqual(report["baseline"], "gpt-5")
+
     def test_pilot_uses_only_choosing_prompts_and_is_not_bought_again(self):
         p = self.preset()
         with contextlib.redirect_stdout(io.StringIO()) as out:
@@ -276,7 +330,7 @@ class WholeExamTests(unittest.TestCase):
 
     def test_prompts_are_frozen_once_answers_exist(self):
         self.run_exam()
-        path = self.folder / "tech" / "explain.md"
+        path = self.folder / "tasks" / "explain" / "prompts.md"
         path.write_text(path.read_text().replace("Why", "How", 1))
         with self.assertRaises(SystemExit): self.run_exam()
 

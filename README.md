@@ -71,7 +71,20 @@ To rebuild `data/`, download `bench-release.tar.gz` (1.28 GB) at revision b95870
 
 ## The model exam
 
-Benchmarks go out of date and don't match every company's work. The exam gives any set of models your own tasks, then compares whole routing strategies on the results: one model for everything, keyword labels, model labels, routes built from the scores, or a plan you write yourself. The first preset, `presets/tech`, covers writing, debugging and explaining code. Every prompt comes in two wordings: messy, the way people really type, and neat. In a first small run, one cheap new model (DeepSeek V4.1 Flash) matched GPT-5 on all three tasks for under 1% of the cost, so the exam recommended no routing at all. See the [results and what went wrong](docs/adr/005-model-exam.md#first-run-the-tech-preset). It is a demonstration with 30 prompts per task, not a ranking of models.
+Benchmarks go out of date and don't match every company's work. The exam gives any set of models your own tasks, then compares whole routing strategies on the results: one model for everything, keyword labels, model labels, or routes built from the scores.
+
+**Tasks are a shared library, and a preset picks from it.** A task is paid for once, then any preset can use it.
+
+| Preset | Tasks | Tested? |
+|---|---|---|
+| Software team | write, debug, explain | Yes |
+| Tech company | the same, plus company documents | Not yet |
+| Engineering firm | calculations, documents, tables | Not yet |
+| Business team | tables, documents | Not yet |
+
+Code is graded by running it, exact answers by checking them, and explanations by a judge model. Every task has 30 prompts, written the way people really type. In the first small run, one cheap new model (DeepSeek V4.1 Flash) matched GPT-5 on all three coding tasks for under 1% of the cost, so the exam recommended no routing at all. See the [results and what went wrong](docs/adr/005-model-exam.md#first-run-the-tech-preset). It is a demonstration, not a ranking of models.
+
+> **For a real company:** this demo uses made-up prompts and a mid-priced judge to stay cheap. In practice, build the routing on the company's own prompts, with permission and private details removed, not on public or synthetic ones. Use the strongest model available as the judge, ideally from a different maker than the models being tested, and check it against people.
 
 ```sh
 python -m exam check          # is the exam itself sound? (free)
@@ -83,23 +96,26 @@ python -m exam judge --go     # a judge model marks the explanations (paid)
 python -m exam human          # mark 10 yourself, to check the judge
 python -m exam labels --go    # a model sorts the prompts by task (paid)
 python -m exam compare        # compare strategies, check the best on unseen prompts (free)
-python -m exam compare --budget 5   # the same, for at most $5 per 1,000 prompts (free)
+python -m exam compare --budget 5   # the best quality for at most $5 per 1,000 prompts (free)
+python -m exam compare --within 3   # the cheapest within 3 points of GPT-5 (free)
+python -m exam publish        # update the scores the app uses (free)
 ```
 
-Add `--neat` to any step to use the neat wording. To add a model, add its details to `presets/tech/preset.json`. Code written by models runs in the macOS sandbox, so `check` and `compare` need a Mac. See [why it exists and how it decides](docs/adr/005-model-exam.md).
+Add `--neat` to any step to use the neat wording. Add `--preset engineering` to any step to use another preset. To add a model, edit `config/exam.json`. To add a preset, list its tasks and how common each one is in `presets/`. To add a task, make a folder in `tasks/`. Code written by models runs in the macOS sandbox, so `check` and `compare` need a Mac. See [why it exists and how it decides](docs/adr/005-model-exam.md).
 
 ## What if?
 
-The same exam gives different answers for companies with different limits:
+The same exam gives different answers for companies with different limits. This is the software team:
 
 | Situation | Recommendation | Exam score | Cost per 1,000 |
 |---|---|---|---|
 | Everything allowed | DeepSeek V4.1 Flash for everything | 99% | $0.17 |
 | Can't use DeepSeek | Gemma 4 writes, GPT-5 debugs and explains | 94% | $10.97 |
 | Can't use DeepSeek, $5 budget | Gemma 4 writes and debugs, GPT-5 explains | 92% | $2.33 |
+| Can't use DeepSeek, within 5 points of GPT-5 | Gemma 4 for everything | 91% | $0.16 |
 | *Always GPT-5, to compare* | | 96% | $23.35 |
 
-These use the 60 prompts for choosing, so only the first row was also checked on unseen prompts. Without DeepSeek, Gemma 4 alone scores 91% for $0.16, and an exam this small can't prove that routing beats it. The app's **What if** page lets you try any mix of models and budget. It needs no key.
+These use the 60 prompts for choosing, so only the first row was also checked on unseen prompts. An exam this small can't prove that routing beats Gemma 4 alone. The app's **What if** page lets you try any mix of models and budget. It needs no key.
 
 ## The local app
 
@@ -112,7 +128,7 @@ Then open http://localhost:8765. **Try it** shows the label, which models are al
 
 ## Where things are
 
-- `exam/`, `presets/`: the model exam and its tasks, added after version 1
+- `exam/`, `tasks/`, `presets/`: the model exam, its task library and the presets, added after version 1
 - `app/`: the local app, added after version 1
 - `gateway/`: labeller, rules, routing and live calls
 - `benchmark/`: strategies, scoring, grading and the final test

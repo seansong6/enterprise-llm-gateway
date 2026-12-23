@@ -289,19 +289,26 @@ async function openResults() {
 }
 
 /* ---------- What if ---------- */
-const FLASH = 'deepseek-v4.1-flash', BUDGETS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, null];  // null: no limit
-let exam, allowed, budget = null, asked = 0;
+const BUDGETS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, null], DROPS = [0, 1, 2, 3, 4, 5, 7, 10, 15, null];  // null: no limit
+let exam, team, allowed, budget = null, within = null, against, asked = 0;
 
 function situations() {
-  const all = exam.models, no = all.filter(m => m !== FLASH);
-  return [['Everything allowed', all, null], ["Can't use DeepSeek", no, null], ["Can't use DeepSeek, $5 budget", no, 5], ['Only GPT-5 and Qwen3', ['gpt-5', 'qwen3-235b-a22b-2507'], null]];
+  const all = exam.models, no = all.filter(m => !m.startsWith('deepseek'));
+  return [['Everything allowed', all, null, null], ["Can't use DeepSeek", no, null, null], ["Can't use DeepSeek, $5 budget", no, 5, null], ["Can't use DeepSeek, within 5 points", no, null, 5]];
 }
 const sameModels = (a, b) => a.length === b.length && a.every(m => b.includes(m));
+const points = n => `${n} point${n === 1 ? '' : 's'}`;
 
 function drawLimits(focus) {
-  $('situations').replaceChildren(el('span', {textContent: 'Try'}), ...situations().map(([name, models, money], i) => {
-    const b = el('button', {id: 'situation-' + i, className: 'tag', textContent: name, 'aria-pressed': String(money === budget && sameModels(models, allowed))});
-    b.onclick = () => { allowed = models; budget = money; ask(b.id); };
+  $('presets').replaceChildren(...exam.presets.map(p => {
+    const b = el('button', {id: 'preset-' + p.id, disabled: !p.ready, 'aria-pressed': String(p.id === team)}, el('b', {textContent: p.name}), el('small', {textContent: p.about}), ...(p.ready ? [] : [el('em', {textContent: 'Not tested yet'})]));
+    b.onclick = () => { team = p.id; ask(b.id); };
+    return b;
+  }));
+  $('situations').replaceChildren(el('span', {textContent: 'Try'}), ...situations().map(([name, models, money, drop], i) => {
+    const on = money === budget && drop === within && sameModels(models, allowed);
+    const b = el('button', {id: 'situation-' + i, className: 'tag', textContent: name, 'aria-pressed': String(on)});
+    b.onclick = () => { allowed = models; budget = money; within = drop; against = exam.baseline; ask(b.id); };
     return b;
   }));
   $('allowed').replaceChildren(...exam.models.map(m => {
@@ -309,9 +316,10 @@ function drawLimits(focus) {
     box.onchange = () => { allowed = exam.models.filter(x => x === m ? box.checked : allowed.includes(x)); ask(box.id); };
     return el('label', {className: 'switch'}, box, el('i'), nameOf(m));
   }));
-  $('budget').max = BUDGETS.length - 1; $('budget').value = BUDGETS.indexOf(budget);
-  $('budget-text').textContent = budget === null ? 'No limit' : `Up to $${budget < 1 ? budget.toFixed(2) : budget}`;
-  $('budget').setAttribute('aria-valuetext', $('budget-text').textContent);
+  const slider = (id, steps, value, text) => { $(id).max = steps.length - 1; $(id).value = steps.indexOf(value); $(id + '-text').textContent = text; $(id).setAttribute('aria-valuetext', text); };
+  slider('budget', BUDGETS, budget, budget === null ? 'No limit' : `Up to $${budget < 1 ? budget.toFixed(2) : budget}`);
+  slider('within', DROPS, within, within === null ? 'Not set' : within ? `Up to ${points(within)}` : 'None');
+  $('against').value = against;
   if (focus) $(focus)?.focus();
 }
 
@@ -319,7 +327,7 @@ async function ask(focus) {
   const mine = ++asked;
   drawLimits(focus); problem();
   if (!allowed.length) { drawAdvice(null); return; }
-  try { const body = await call('/api/whatif', {models: allowed, budget}); if (mine === asked) drawAdvice(body); }
+  try { const body = await call('/api/whatif', {preset: team, models: allowed, budget, within, against}); if (mine === asked) drawAdvice(body); }
   catch (e) { if (mine === asked) problem(e); }
 }
 
@@ -330,20 +338,28 @@ const whole = v => `${Math.round(100 * v)}%`;
 function drawAdvice(body) {
   const best = body?.recommended;
   if (!best) {
-    const cheapest = body && body.strategies.filter(s => s.usable && s.cost_per_1000 !== null).sort((a, b) => a.cost_per_1000 - b.cost_per_1000)[0];
-    $('advice').replaceChildren(el('div', {className: 'advice none'}, el('div', {}, el('h2', {textContent: body ? 'Nothing fits that budget' : 'No models allowed'}),
-      el('p', {textContent: cheapest ? `The cheapest option is ${strategyName(cheapest.name)}, at $${cheapest.cost_per_1000.toFixed(2)} for 1,000 prompts.` : 'Allow at least one model to see a recommendation.'}))));
+    const real = body ? body.strategies.filter(s => s.usable && s.cost_per_1000 !== null) : [];
+    const cheapest = [...real].sort((a, b) => a.cost_per_1000 - b.cost_per_1000)[0], finest = [...real].sort((a, b) => b.quality - a.quality)[0];
+    const why = [];
+    if (body && budget !== null) why.push(`The cheapest option is ${strategyName(cheapest.name)}, at $${cheapest.cost_per_1000.toFixed(2)} for 1,000 prompts.`);
+    if (body && within !== null) why.push(`You asked for at least ${whole(body.floor)}. The best score here is ${whole(finest.quality)}, for $${finest.cost_per_1000.toFixed(2)}.`);
+    $('advice').replaceChildren(el('div', {className: 'advice none'}, el('div', {}, el('h2', {textContent: !body ? 'No models allowed' : budget !== null && within !== null ? "Can't have both" : 'Nothing fits those limits'}),
+      el('p', {textContent: body ? why.join(' ') : 'Allow at least one model to see a recommendation.'}))));
     $('options').replaceChildren(); return;
   }
   const single = best.name.startsWith('Always '), models = [...new Set(Object.values(body.use))];
   const text = el('div', {}, el('h2', {textContent: single ? `Use ${nameOf(models[0])} for everything` : 'Send each task to its own model'}));
-  if (single) text.append(el('p', {textContent: allowed.length === 1 ? "It's the only model allowed." : "Routing isn't needed here. No mix of these models is worth the extra cost or risk."}));
+  if (single) text.append(el('p', {textContent: allowed.length === 1 ? "It's the only model allowed." : within !== null ? "It's the cheapest option that keeps enough quality, so routing isn't needed." : budget !== null ? "Routing isn't needed. No mix that fits the budget scores higher." : "Routing isn't needed here. Nothing else is worth the extra cost."}));
   else {
     text.append(el('ul', {}, ...Object.entries(body.use).map(([task, m]) => el('li', {}, el('span', {className: 'tag', 'data-kind': task, textContent: title(task)}), nameOf(m)))));
     const sent = Object.entries(body.sent).sort((a, b) => b[1] - a[1]).map(([m, s]) => `${whole(s)} went to ${nameOf(m)}`).join(', ');
     text.append(el('p', {textContent: `Labels aren't perfect, so in the exam ${sent}. Prompts that can't be labelled go to ${nameOf(body.unsure_goes_to)}.`}));
   }
-  const simple = !single && body.strategies.filter(s => s.name.startsWith('Always ') && s.cost_per_1000 !== null && s.cost_per_1000 < best.cost_per_1000 / 2 && best.quality - s.quality < 0.035).sort((a, b) => a.cost_per_1000 - b.cost_per_1000)[0];
+  if (within !== null) {
+    const gap = Math.round(1000 * (best.quality - body.against.quality)) / 10;
+    text.append(el('p', {textContent: `That's ${Math.abs(gap) < 0.05 ? 'level with' : `${Math.abs(gap).toFixed(1)} points ${gap > 0 ? 'above' : 'below'}`} always using ${nameOf(body.against.model)}, which costs $${body.against.cost_per_1000.toFixed(2)}.`}));
+  }
+  const simple = within === null && !single && body.strategies.filter(s => s.name.startsWith('Always ') && s.cost_per_1000 !== null && s.cost_per_1000 < best.cost_per_1000 / 2 && best.quality - s.quality < 0.035).sort((a, b) => a.cost_per_1000 - b.cost_per_1000)[0];
   if (simple) text.append(el('p', {}, el('b', {textContent: 'Worth asking: '}), `${strategyName(simple.name)} is simpler and scores ${whole(simple.quality)} for $${simple.cost_per_1000.toFixed(2)}. This exam is too small to prove the gap is real.`));
   $('advice').replaceChildren(el('div', {className: 'advice'}, text, el('div', {className: 'figures num'},
     el('div', {}, el('b', {textContent: whole(best.quality)}), el('span', {textContent: 'exam score'})), el('div', {}, el('b', {textContent: `$${best.cost_per_1000.toFixed(2)}`}), el('span', {textContent: 'for 1,000 prompts'})))));
@@ -353,22 +369,24 @@ function drawAdvice(body) {
   const track = (share, label) => { const fill = el('i'); fill.style.width = `calc((100% - 70px) * ${share})`; return el('div', {className: 'track'}, fill, label); };
   $('options').replaceChildren(el('h2', {textContent: 'Everything it compared'}), el('div', {className: 'heads'}, el('span'), el('span', {textContent: 'Exam score'}), el('span', {textContent: 'Cost for 1,000 prompts'})),
     ...rows.map(s => {
-      const over = budget !== null && s.cost_per_1000 > budget;
+      const limits = [budget !== null && s.cost_per_1000 > budget + 1e-6 && 'Over the budget', body.floor !== null && s.quality < body.floor - 1e-9 && 'Below your quality'].filter(Boolean).join('. ');
       return el('div', {className: 'option' + (s.name === best.name ? ' picked' : '')}, el('span', {}, el('b', {textContent: strategyName(s.name)}),
-        el('small', {textContent: s.name === best.name ? 'Recommended' : !s.usable ? "For comparison, can't be built" : over ? 'Over the budget' : ''})), track(s.quality, whole(s.quality)), track(s.cost_per_1000 / most, `$${s.cost_per_1000.toFixed(2)}`));
+        el('small', {textContent: s.name === best.name ? 'Recommended' : !s.usable ? "For comparison, can't be built" : limits})), track(s.quality, whole(s.quality)), track(s.cost_per_1000 / most, `$${s.cost_per_1000.toFixed(2)}`));
     }));
 }
 
 async function openWhatIf() {
   if (!exam) {
     try { exam = await call('/api/exam'); } catch (e) { return problem(e); }
-    allowed = [...exam.models];
-    const count = Object.values(exam.tasks);
-    $('exam-about').textContent = `A demonstration, not a ranking of models. These scores are real, even in demo mode. They come from ${count.reduce((a, b) => a + b)} saved exam prompts, ${count[0]} for each task, so nothing is sent and it's free. Code was graded by running it. Explanations were graded by an AI judge that no person has checked. Only "everything allowed" was also tested on unseen prompts.`;
+    allowed = [...exam.models]; against = exam.baseline; team = exam.presets.find(p => p.ready).id;
+    $('against').replaceChildren(...exam.models.map(m => el('option', {value: m, textContent: nameOf(m)})));
+    $('exam-about').textContent = 'A demonstration, not a ranking of models. These scores are real, even in demo mode. They come from 20 saved exam prompts for each task, so nothing is sent and it\'s free. Code was graded by running it, and exact answers by checking them. Explanations were graded by an AI judge that no person has checked. These are the prompts used for choosing, so a real decision still needs the check on unseen ones. A real company should use its own prompts and the strongest judge it can.';
   }
   ask();
 }
 $('budget').oninput = () => { budget = BUDGETS[$('budget').value]; ask(); };
+$('within').oninput = () => { within = DROPS[$('within').value]; ask(); };
+$('against').onchange = () => { against = $('against').value; ask(); };
 
 /* ---------- Pages ---------- */
 const PAGES = ['try', 'rules', 'whatif', 'results'];

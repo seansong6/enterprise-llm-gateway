@@ -1,0 +1,8 @@
+{
+  "definition": "has code that does the wrong thing and wants it fixed",
+  "keywords": [
+    "\\b(fix|debug)\\b",
+    "(isn.?t|not|doesn.?t) work"
+  ],
+  "graded_by": "tests"
+}

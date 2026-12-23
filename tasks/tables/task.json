@@ -1,0 +1,8 @@
+{
+  "definition": "wants something counted, added up or looked up in a table of data they give",
+  "keywords": [
+    "(?m)^\\w+(,\\w+){3,}\\s*$",
+    "\\b(spreadsheet|csv|column|rows?)\\b"
+  ],
+  "graded_by": "answer"
+}

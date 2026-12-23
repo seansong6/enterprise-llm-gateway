@@ -1,0 +1,9 @@
+{
+  "name": "Software team",
+  "about": "Coding work only. The first preset that was tested.",
+  "tasks": {
+    "write": 1,
+    "debug": 1,
+    "explain": 1
+  }
+}
