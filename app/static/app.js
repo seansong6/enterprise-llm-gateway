@@ -389,9 +389,9 @@ $('within').oninput = () => { within = DROPS[$('within').value]; ask(); };
 $('against').onchange = () => { against = $('against').value; ask(); };
 
 /* ---------- Pages ---------- */
-const PAGES = ['try', 'rules', 'whatif', 'results'];
+const PAGES = ['whatif', 'results', 'try', 'rules'];  // the first is the landing page
 function open(first) {
-  const page = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'try';
+  const page = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'whatif';
   for (const p of PAGES) $('page-' + p).hidden = p !== page;
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   problem(); $('toast').hidden = true;

@@ -14,13 +14,13 @@
 <body>
 <header class="site-header">
   <div class="wrap bar">
-    <a href="#try" class="mark">
+    <a href="#whatif" class="mark">
       <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 22 L12 12 L20 22 L29 12" stroke="var(--accent)"/><path d="M7 23.6 L13.2 16.6" stroke="var(--crit)"/>
       </svg>
       <span>LLM Gateway</span>
     </a>
-    <nav aria-label="Main"><a href="#try">Try it</a><a href="#rules">Rules</a><a href="#whatif">What if</a><a href="#results">Results</a></nav>
+    <nav aria-label="Main"><a href="#whatif">What if</a><a href="#results">Results</a><a href="#try">Try it</a><a href="#rules">Rules</a></nav>
     <span class="money" id="money" hidden></span>
   </div>
 </header>
@@ -28,7 +28,7 @@
 <main>
   <p class="wrap problem" id="problem" role="alert" hidden></p>
 
-  <section id="page-try" class="wrap page">
+  <section id="page-try" class="wrap page" hidden>
     <header class="intro">
       <h1 tabindex="-1">Where should this prompt go?</h1>
       <p class="lede">Type anything. The gateway works out what kind of prompt it is, checks the rules and picks a model.</p>
@@ -68,10 +68,10 @@
     <div class="links"><button class="pill" id="reset">Go back to the version 1 rules</button></div>
   </section>
 
-  <section id="page-whatif" class="wrap page" hidden>
+  <section id="page-whatif" class="wrap page">
     <header class="intro">
-      <h1 tabindex="-1">What should this company use?</h1>
-      <p class="lede">Choose the kind of team, the models it allows, and what matters more: cost or quality.</p>
+      <h1 tabindex="-1">Which AI models should your team use?</h1>
+      <p class="lede">Pick a team, the models it allows, and what matters more: cost or quality. The answer comes from an exam every model took.</p>
     </header>
     <div class="presets" id="presets" role="group" aria-label="Kind of team"></div>
     <div class="examples situations" id="situations"><span>Try</span></div>
