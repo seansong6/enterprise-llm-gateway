@@ -16,7 +16,14 @@ This works from one curve: every plan that no other plan beats on both quality a
 
 **For a real company.** The author's note: use the best model available as the judge, and build routes on the company's own prompts, not public or synthetic ones. We add: get permission, remove private details, prefer a judge from another maker, and check it against people.
 
+**First run of the new tasks.** 360 answers, about 90 cents. DeepSeek V4.1 Flash was recommended for all three new presets and passed the unseen check each time, matching or beating GPT-5 for under 1% of the cost. It got every calculation, table and document question right, so these prompts are too easy to separate the best models.
+
+Three questions were unfair, and were fixed for every model:
+- tables-28 only accepted "Jan", not "January".
+- documents-03 now accepts 29 days as well as 30, because the person got back the day before.
+- documents-16 could mean that the reader is the release manager. It was reworded as documents-16b and every model was asked again.
+
 **Limits**
 - The quality setting uses average exam scores. With 20 prompts per task, a point or two can be luck.
-- The new prompts were written by Claude, and the author has not reviewed them yet. No model has answered them.
+- The new prompts were written by Claude, and the author has not reviewed them in detail.
 - Documents are handed to the model. Finding the right document in a large collection is not tested.

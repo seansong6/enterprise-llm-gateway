@@ -1,5 +1,5 @@
 {
-  "preset": "tech",
+  "preset": "Software team",
   "models": [
     "gpt-5",
     "gemma-4-31b",
@@ -8,6 +8,7 @@
   ],
   "judge": "gemini-helium",
   "budget_per_1000": null,
+  "within_points": null,
   "baseline": "gpt-5",
   "routes": {
     "write": [
@@ -246,5 +247,5 @@
   "judge_related_to": [
     "gemma-4-31b"
   ],
-  "times_unseen_used": 1
+  "times_unseen_used": 2
 }

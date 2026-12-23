@@ -5,6 +5,72 @@
   "strategy_limit": 0.1
  },
  "tasks": {
+  "tables": [
+   "tables-29",
+   "tables-11",
+   "tables-17",
+   "tables-19",
+   "tables-09",
+   "tables-26",
+   "tables-07",
+   "tables-28",
+   "tables-06",
+   "tables-22",
+   "tables-03",
+   "tables-02",
+   "tables-04",
+   "tables-25",
+   "tables-12",
+   "tables-21",
+   "tables-30",
+   "tables-20",
+   "tables-27",
+   "tables-01"
+  ],
+  "documents": [
+   "documents-03",
+   "documents-10",
+   "documents-14",
+   "documents-28",
+   "documents-17",
+   "documents-08",
+   "documents-09",
+   "documents-22",
+   "documents-15",
+   "documents-21",
+   "documents-25",
+   "documents-01",
+   "documents-02",
+   "documents-18",
+   "documents-16b",
+   "documents-06",
+   "documents-05",
+   "documents-12",
+   "documents-26",
+   "documents-24"
+  ],
+  "calculate": [
+   "calculate-03",
+   "calculate-28",
+   "calculate-09",
+   "calculate-07",
+   "calculate-16",
+   "calculate-27",
+   "calculate-02",
+   "calculate-13",
+   "calculate-15",
+   "calculate-14",
+   "calculate-30",
+   "calculate-10",
+   "calculate-21",
+   "calculate-26",
+   "calculate-11",
+   "calculate-06",
+   "calculate-29",
+   "calculate-05",
+   "calculate-22",
+   "calculate-04"
+  ],
   "write": [
    "write-20",
    "write-27",
@@ -74,6 +140,246 @@
  },
  "scores": {
   "gpt-5": {
+   "tables-29": [
+    1.0,
+    0.0127325
+   ],
+   "tables-11": [
+    1.0,
+    0.00732125
+   ],
+   "tables-17": [
+    1.0,
+    0.015775
+   ],
+   "tables-19": [
+    1.0,
+    0.00915375
+   ],
+   "tables-09": [
+    1.0,
+    0.0173725
+   ],
+   "tables-26": [
+    0.0,
+    0.007685
+   ],
+   "tables-07": [
+    1.0,
+    0.00897
+   ],
+   "tables-28": [
+    1.0,
+    0.00485125
+   ],
+   "tables-06": [
+    1.0,
+    0.01900625
+   ],
+   "tables-22": [
+    1.0,
+    0.01688625
+   ],
+   "tables-03": [
+    1.0,
+    0.00784375
+   ],
+   "tables-02": [
+    1.0,
+    0.011495
+   ],
+   "tables-04": [
+    1.0,
+    0.00768625
+   ],
+   "tables-25": [
+    1.0,
+    0.00615
+   ],
+   "tables-12": [
+    1.0,
+    0.027515
+   ],
+   "tables-21": [
+    1.0,
+    0.0091275
+   ],
+   "tables-30": [
+    1.0,
+    0.0109675
+   ],
+   "tables-20": [
+    1.0,
+    0.01239125
+   ],
+   "tables-27": [
+    1.0,
+    0.005505
+   ],
+   "tables-01": [
+    1.0,
+    0.01215125
+   ],
+   "documents-03": [
+    1.0,
+    0.005905
+   ],
+   "documents-10": [
+    1.0,
+    0.00368
+   ],
+   "documents-14": [
+    1.0,
+    0.00295875
+   ],
+   "documents-28": [
+    1.0,
+    0.00281
+   ],
+   "documents-17": [
+    1.0,
+    0.00439625
+   ],
+   "documents-08": [
+    1.0,
+    0.0033825
+   ],
+   "documents-09": [
+    1.0,
+    0.00300125
+   ],
+   "documents-22": [
+    1.0,
+    0.0043675
+   ],
+   "documents-15": [
+    1.0,
+    0.00395625
+   ],
+   "documents-21": [
+    1.0,
+    0.00289
+   ],
+   "documents-25": [
+    1.0,
+    0.003645
+   ],
+   "documents-01": [
+    1.0,
+    0.0027775
+   ],
+   "documents-02": [
+    1.0,
+    0.00245375
+   ],
+   "documents-18": [
+    1.0,
+    0.0066375
+   ],
+   "documents-16b": [
+    1.0,
+    0.00290375
+   ],
+   "documents-06": [
+    1.0,
+    0.00267375
+   ],
+   "documents-05": [
+    1.0,
+    0.00307125
+   ],
+   "documents-12": [
+    1.0,
+    0.0059125
+   ],
+   "documents-26": [
+    1.0,
+    0.0026475
+   ],
+   "documents-24": [
+    1.0,
+    0.01142125
+   ],
+   "calculate-03": [
+    1.0,
+    0.00358125
+   ],
+   "calculate-28": [
+    1.0,
+    0.01499
+   ],
+   "calculate-09": [
+    1.0,
+    0.004805
+   ],
+   "calculate-07": [
+    1.0,
+    0.01142875
+   ],
+   "calculate-16": [
+    1.0,
+    0.00870875
+   ],
+   "calculate-27": [
+    1.0,
+    0.01483625
+   ],
+   "calculate-02": [
+    1.0,
+    0.00568
+   ],
+   "calculate-13": [
+    1.0,
+    0.0044175
+   ],
+   "calculate-15": [
+    1.0,
+    0.00822
+   ],
+   "calculate-14": [
+    1.0,
+    0.0143725
+   ],
+   "calculate-30": [
+    1.0,
+    0.0071125
+   ],
+   "calculate-10": [
+    1.0,
+    0.006805
+   ],
+   "calculate-21": [
+    1.0,
+    0.01642625
+   ],
+   "calculate-26": [
+    1.0,
+    0.0038
+   ],
+   "calculate-11": [
+    1.0,
+    0.02013875
+   ],
+   "calculate-06": [
+    1.0,
+    0.01218875
+   ],
+   "calculate-29": [
+    1.0,
+    0.005235
+   ],
+   "calculate-05": [
+    1.0,
+    0.0147875
+   ],
+   "calculate-22": [
+    1.0,
+    0.073115
+   ],
+   "calculate-04": [
+    1.0,
+    0.00612625
+   ],
    "write-20": [
     1.0,
     0.04676875
@@ -316,6 +622,246 @@
    ]
   },
   "gemma-4-31b": {
+   "tables-29": [
+    1.0,
+    0.00022461
+   ],
+   "tables-11": [
+    1.0,
+    0.000157225
+   ],
+   "tables-17": [
+    1.0,
+    0.00022865
+   ],
+   "tables-19": [
+    1.0,
+    0.000310267
+   ],
+   "tables-09": [
+    1.0,
+    0.000189415
+   ],
+   "tables-26": [
+    1.0,
+    0.00020718
+   ],
+   "tables-07": [
+    1.0,
+    0.000168085
+   ],
+   "tables-28": [
+    1.0,
+    0.00015134
+   ],
+   "tables-06": [
+    0.0,
+    0.000223176
+   ],
+   "tables-22": [
+    1.0,
+    0.00027854
+   ],
+   "tables-03": [
+    1.0,
+    0.0001393405
+   ],
+   "tables-02": [
+    1.0,
+    0.00021798
+   ],
+   "tables-04": [
+    1.0,
+    0.000350725
+   ],
+   "tables-25": [
+    1.0,
+    0.000125511
+   ],
+   "tables-12": [
+    0.0,
+    0.000332685
+   ],
+   "tables-21": [
+    1.0,
+    9.361e-05
+   ],
+   "tables-30": [
+    1.0,
+    0.00022922
+   ],
+   "tables-20": [
+    1.0,
+    0.00026246
+   ],
+   "tables-27": [
+    0.0,
+    6.1183e-05
+   ],
+   "tables-01": [
+    1.0,
+    0.00037176
+   ],
+   "documents-03": [
+    1.0,
+    4.884e-05
+   ],
+   "documents-10": [
+    1.0,
+    7.7469e-05
+   ],
+   "documents-14": [
+    1.0,
+    7.4925e-05
+   ],
+   "documents-28": [
+    1.0,
+    6.357e-05
+   ],
+   "documents-17": [
+    1.0,
+    6.90965e-05
+   ],
+   "documents-08": [
+    1.0,
+    5.656e-05
+   ],
+   "documents-09": [
+    1.0,
+    5.7035e-05
+   ],
+   "documents-22": [
+    1.0,
+    4.67e-05
+   ],
+   "documents-15": [
+    1.0,
+    7.15275e-05
+   ],
+   "documents-21": [
+    1.0,
+    5.75535e-05
+   ],
+   "documents-25": [
+    1.0,
+    8.552e-05
+   ],
+   "documents-01": [
+    1.0,
+    7.47e-05
+   ],
+   "documents-02": [
+    1.0,
+    4.75405e-05
+   ],
+   "documents-18": [
+    1.0,
+    0.00010544
+   ],
+   "documents-16b": [
+    1.0,
+    6.0305e-05
+   ],
+   "documents-06": [
+    1.0,
+    6.95045e-05
+   ],
+   "documents-05": [
+    1.0,
+    5.157e-05
+   ],
+   "documents-12": [
+    1.0,
+    5.99335e-05
+   ],
+   "documents-26": [
+    1.0,
+    6.13275e-05
+   ],
+   "documents-24": [
+    1.0,
+    0.00012573
+   ],
+   "calculate-03": [
+    1.0,
+    0.000146515
+   ],
+   "calculate-28": [
+    1.0,
+    0.00018971
+   ],
+   "calculate-09": [
+    1.0,
+    0.0001588
+   ],
+   "calculate-07": [
+    1.0,
+    0.000164425
+   ],
+   "calculate-16": [
+    1.0,
+    0.00021106
+   ],
+   "calculate-27": [
+    0.0,
+    0.00013335
+   ],
+   "calculate-02": [
+    1.0,
+    0.00013175
+   ],
+   "calculate-13": [
+    1.0,
+    0.000148818
+   ],
+   "calculate-15": [
+    1.0,
+    0.000164195
+   ],
+   "calculate-14": [
+    1.0,
+    0.0001396295
+   ],
+   "calculate-30": [
+    1.0,
+    0.0001431315
+   ],
+   "calculate-10": [
+    1.0,
+    0.000163375
+   ],
+   "calculate-21": [
+    1.0,
+    0.000166595
+   ],
+   "calculate-26": [
+    1.0,
+    9.4945e-05
+   ],
+   "calculate-11": [
+    1.0,
+    0.00016144
+   ],
+   "calculate-06": [
+    1.0,
+    0.000142324
+   ],
+   "calculate-29": [
+    1.0,
+    0.0001157785
+   ],
+   "calculate-05": [
+    1.0,
+    0.000108995
+   ],
+   "calculate-22": [
+    1.0,
+    0.00013487
+   ],
+   "calculate-04": [
+    1.0,
+    0.000130825
+   ],
    "write-20": [
     1.0,
     0.000233805
@@ -558,6 +1104,246 @@
    ]
   },
   "qwen3-235b-a22b-2507": {
+   "tables-29": [
+    1.0,
+    0.0005069
+   ],
+   "tables-11": [
+    1.0,
+    0.00034276
+   ],
+   "tables-17": [
+    0.0,
+    0.00046502
+   ],
+   "tables-19": [
+    1.0,
+    0.00076036
+   ],
+   "tables-09": [
+    1.0,
+    0.00090626
+   ],
+   "tables-26": [
+    1.0,
+    0.00054117
+   ],
+   "tables-07": [
+    1.0,
+    0.00054498
+   ],
+   "tables-28": [
+    1.0,
+    0.00021404
+   ],
+   "tables-06": [
+    1.0,
+    0.00137868
+   ],
+   "tables-22": [
+    1.0,
+    0.000351032
+   ],
+   "tables-03": [
+    1.0,
+    0.00031068
+   ],
+   "tables-02": [
+    1.0,
+    0.00058012
+   ],
+   "tables-04": [
+    1.0,
+    0.000382512
+   ],
+   "tables-25": [
+    1.0,
+    0.00030658
+   ],
+   "tables-12": [
+    1.0,
+    0.00083656
+   ],
+   "tables-21": [
+    1.0,
+    0.00022038
+   ],
+   "tables-30": [
+    1.0,
+    0.00043706
+   ],
+   "tables-20": [
+    0.0,
+    0.00067948
+   ],
+   "tables-27": [
+    1.0,
+    0.00021469
+   ],
+   "tables-01": [
+    1.0,
+    0.00040353
+   ],
+   "documents-03": [
+    1.0,
+    6.348e-05
+   ],
+   "documents-10": [
+    1.0,
+    0.00010876
+   ],
+   "documents-14": [
+    1.0,
+    8.931e-05
+   ],
+   "documents-28": [
+    1.0,
+    3.4392e-05
+   ],
+   "documents-17": [
+    1.0,
+    0.00013204
+   ],
+   "documents-08": [
+    1.0,
+    7.0695e-05
+   ],
+   "documents-09": [
+    0.0,
+    6.682e-05
+   ],
+   "documents-22": [
+    1.0,
+    4.093e-05
+   ],
+   "documents-15": [
+    1.0,
+    3.3744e-05
+   ],
+   "documents-21": [
+    1.0,
+    5.1152e-05
+   ],
+   "documents-25": [
+    1.0,
+    0.00012718
+   ],
+   "documents-01": [
+    1.0,
+    6.04e-05
+   ],
+   "documents-02": [
+    1.0,
+    5.638e-05
+   ],
+   "documents-18": [
+    0.0,
+    0.000129045
+   ],
+   "documents-16b": [
+    1.0,
+    4.066e-05
+   ],
+   "documents-06": [
+    1.0,
+    8.208e-05
+   ],
+   "documents-05": [
+    1.0,
+    3.444e-05
+   ],
+   "documents-12": [
+    0.0,
+    0.00018287
+   ],
+   "documents-26": [
+    1.0,
+    6.514e-05
+   ],
+   "documents-24": [
+    1.0,
+    0.00018106
+   ],
+   "calculate-03": [
+    1.0,
+    0.0002774
+   ],
+   "calculate-28": [
+    1.0,
+    0.00040666
+   ],
+   "calculate-09": [
+    1.0,
+    0.00014709
+   ],
+   "calculate-07": [
+    1.0,
+    0.00016566
+   ],
+   "calculate-16": [
+    1.0,
+    0.000149496
+   ],
+   "calculate-27": [
+    1.0,
+    0.000273165
+   ],
+   "calculate-02": [
+    1.0,
+    0.00017492
+   ],
+   "calculate-13": [
+    1.0,
+    0.00015112
+   ],
+   "calculate-15": [
+    0.0,
+    0.00014871
+   ],
+   "calculate-14": [
+    1.0,
+    0.00012843
+   ],
+   "calculate-30": [
+    1.0,
+    0.00015642
+   ],
+   "calculate-10": [
+    1.0,
+    0.00011574
+   ],
+   "calculate-21": [
+    1.0,
+    0.0003743
+   ],
+   "calculate-26": [
+    1.0,
+    0.00017607
+   ],
+   "calculate-11": [
+    1.0,
+    0.00026333
+   ],
+   "calculate-06": [
+    1.0,
+    0.0001376
+   ],
+   "calculate-29": [
+    1.0,
+    0.000182
+   ],
+   "calculate-05": [
+    0.0,
+    0.0001827
+   ],
+   "calculate-22": [
+    1.0,
+    0.00020228
+   ],
+   "calculate-04": [
+    1.0,
+    0.00013242
+   ],
    "write-20": [
     0.0,
     0.0002032
@@ -800,6 +1586,246 @@
    ]
   },
   "deepseek-v4.1-flash": {
+   "tables-29": [
+    1.0,
+    6.24e-05
+   ],
+   "tables-11": [
+    1.0,
+    5.608e-05
+   ],
+   "tables-17": [
+    1.0,
+    6.856e-05
+   ],
+   "tables-19": [
+    1.0,
+    9.0151e-05
+   ],
+   "tables-09": [
+    1.0,
+    0.000160123
+   ],
+   "tables-26": [
+    1.0,
+    6.8636e-05
+   ],
+   "tables-07": [
+    1.0,
+    7.1412e-05
+   ],
+   "tables-28": [
+    1.0,
+    0.00019132
+   ],
+   "tables-06": [
+    1.0,
+    9.268e-05
+   ],
+   "tables-22": [
+    1.0,
+    8.46e-05
+   ],
+   "tables-03": [
+    1.0,
+    3.62e-05
+   ],
+   "tables-02": [
+    1.0,
+    4.192e-05
+   ],
+   "tables-04": [
+    1.0,
+    0.000108794
+   ],
+   "tables-25": [
+    1.0,
+    3.04e-05
+   ],
+   "tables-12": [
+    1.0,
+    7.836e-05
+   ],
+   "tables-21": [
+    1.0,
+    3.344e-05
+   ],
+   "tables-30": [
+    1.0,
+    4.188e-05
+   ],
+   "tables-20": [
+    1.0,
+    5.652e-05
+   ],
+   "tables-27": [
+    1.0,
+    3.4753e-05
+   ],
+   "tables-01": [
+    1.0,
+    5.59e-05
+   ],
+   "documents-03": [
+    1.0,
+    0.000252771
+   ],
+   "documents-10": [
+    1.0,
+    3.6817e-05
+   ],
+   "documents-14": [
+    1.0,
+    5.5846e-05
+   ],
+   "documents-28": [
+    1.0,
+    2.012e-05
+   ],
+   "documents-17": [
+    1.0,
+    0.000137833
+   ],
+   "documents-08": [
+    1.0,
+    2.448e-05
+   ],
+   "documents-09": [
+    1.0,
+    2.008e-05
+   ],
+   "documents-22": [
+    1.0,
+    3.3e-05
+   ],
+   "documents-15": [
+    1.0,
+    4.765e-05
+   ],
+   "documents-21": [
+    1.0,
+    2.584e-05
+   ],
+   "documents-25": [
+    1.0,
+    2.666e-05
+   ],
+   "documents-01": [
+    1.0,
+    1.78e-05
+   ],
+   "documents-02": [
+    1.0,
+    4.394e-05
+   ],
+   "documents-18": [
+    1.0,
+    3.992e-05
+   ],
+   "documents-16b": [
+    1.0,
+    2.568e-05
+   ],
+   "documents-06": [
+    1.0,
+    4.9028e-05
+   ],
+   "documents-05": [
+    1.0,
+    3.8753e-05
+   ],
+   "documents-12": [
+    1.0,
+    3.062e-05
+   ],
+   "documents-26": [
+    1.0,
+    1.68e-05
+   ],
+   "documents-24": [
+    1.0,
+    0.00034208
+   ],
+   "calculate-03": [
+    1.0,
+    5.7347e-05
+   ],
+   "calculate-28": [
+    1.0,
+    3.484e-05
+   ],
+   "calculate-09": [
+    1.0,
+    2.148e-05
+   ],
+   "calculate-07": [
+    1.0,
+    8.2624e-05
+   ],
+   "calculate-16": [
+    1.0,
+    6.1396e-05
+   ],
+   "calculate-27": [
+    1.0,
+    0.000114998
+   ],
+   "calculate-02": [
+    1.0,
+    4.154e-05
+   ],
+   "calculate-13": [
+    1.0,
+    2.8377e-05
+   ],
+   "calculate-15": [
+    1.0,
+    3.156e-05
+   ],
+   "calculate-14": [
+    1.0,
+    4.348e-05
+   ],
+   "calculate-30": [
+    1.0,
+    2.624e-05
+   ],
+   "calculate-10": [
+    1.0,
+    6.1533e-05
+   ],
+   "calculate-21": [
+    1.0,
+    2.856e-05
+   ],
+   "calculate-26": [
+    1.0,
+    3.0138e-05
+   ],
+   "calculate-11": [
+    1.0,
+    2.864e-05
+   ],
+   "calculate-06": [
+    1.0,
+    4.064e-05
+   ],
+   "calculate-29": [
+    1.0,
+    2.268e-05
+   ],
+   "calculate-05": [
+    1.0,
+    9.103e-05
+   ],
+   "calculate-22": [
+    1.0,
+    8.562e-05
+   ],
+   "calculate-04": [
+    1.0,
+    2.024e-05
+   ],
    "write-20": [
     1.0,
     0.00074512
@@ -1046,20 +2072,248 @@
   "business": {
    "name": "Business team",
    "about": "Mostly tables and company documents.",
-   "ready": false,
+   "ready": true,
    "shares": {
     "tables": 3,
     "documents": 3
+   },
+   "labels": {
+    "Keywords": {
+     "by": null,
+     "cost": 0.0,
+     "labels": {
+      "tables-29": "tables",
+      "tables-11": "tables",
+      "tables-17": "tables",
+      "tables-19": "tables",
+      "tables-09": "tables",
+      "tables-26": "tables",
+      "tables-07": "tables",
+      "tables-28": "tables",
+      "tables-06": "tables",
+      "tables-22": "tables",
+      "tables-03": "tables",
+      "tables-02": "tables",
+      "tables-04": "tables",
+      "tables-25": "tables",
+      "tables-12": "tables",
+      "tables-21": "tables",
+      "tables-30": "tables",
+      "tables-20": "tables",
+      "tables-27": "tables",
+      "tables-01": "tables",
+      "documents-03": "documents",
+      "documents-10": "documents",
+      "documents-14": "tables",
+      "documents-28": "documents",
+      "documents-17": "tables",
+      "documents-08": "documents",
+      "documents-09": "documents",
+      "documents-22": "tables",
+      "documents-15": "tables",
+      "documents-21": "tables",
+      "documents-25": "tables",
+      "documents-01": "tables",
+      "documents-02": "documents",
+      "documents-18": "tables",
+      "documents-16b": "documents",
+      "documents-06": "documents",
+      "documents-05": "documents",
+      "documents-12": "documents",
+      "documents-26": "documents",
+      "documents-24": "tables"
+     }
+    },
+    "qwen3-235b-a22b-2507 labels": {
+     "by": "qwen3-235b-a22b-2507",
+     "cost": 6.30555e-05,
+     "labels": {
+      "tables-29": "tables",
+      "tables-11": "tables",
+      "tables-17": "tables",
+      "tables-19": "tables",
+      "tables-09": "tables",
+      "tables-26": "tables",
+      "tables-07": "tables",
+      "tables-28": "tables",
+      "tables-06": "tables",
+      "tables-22": "tables",
+      "tables-03": "tables",
+      "tables-02": "tables",
+      "tables-04": "tables",
+      "tables-25": "tables",
+      "tables-12": "tables",
+      "tables-21": "tables",
+      "tables-30": "tables",
+      "tables-20": "tables",
+      "tables-27": "tables",
+      "tables-01": "tables",
+      "documents-03": "documents",
+      "documents-10": "documents",
+      "documents-14": "documents",
+      "documents-28": "documents",
+      "documents-17": "documents",
+      "documents-08": "documents",
+      "documents-09": "documents",
+      "documents-22": "documents",
+      "documents-15": "documents",
+      "documents-21": "documents",
+      "documents-25": "tables",
+      "documents-01": "documents",
+      "documents-02": "documents",
+      "documents-18": "documents",
+      "documents-16b": "documents",
+      "documents-06": "documents",
+      "documents-05": "documents",
+      "documents-12": "documents",
+      "documents-26": "documents",
+      "documents-24": "documents"
+     }
+    }
    }
   },
   "engineering": {
    "name": "Engineering firm",
    "about": "Calculations first, with project documents and tables of data.",
-   "ready": false,
+   "ready": true,
    "shares": {
     "calculate": 3,
     "documents": 2,
     "tables": 2
+   },
+   "labels": {
+    "Keywords": {
+     "by": null,
+     "cost": 0.0,
+     "labels": {
+      "calculate-03": "calculate",
+      "calculate-28": "calculate",
+      "calculate-09": "calculate",
+      "calculate-07": "calculate",
+      "calculate-16": "calculate",
+      "calculate-27": "unsure",
+      "calculate-02": "calculate",
+      "calculate-13": "calculate",
+      "calculate-15": "calculate",
+      "calculate-14": "calculate",
+      "calculate-30": "unsure",
+      "calculate-10": "calculate",
+      "calculate-21": "calculate",
+      "calculate-26": "unsure",
+      "calculate-11": "unsure",
+      "calculate-06": "calculate",
+      "calculate-29": "calculate",
+      "calculate-05": "calculate",
+      "calculate-22": "calculate",
+      "calculate-04": "unsure",
+      "documents-03": "documents",
+      "documents-10": "documents",
+      "documents-14": "documents",
+      "documents-28": "documents",
+      "documents-17": "documents",
+      "documents-08": "documents",
+      "documents-09": "documents",
+      "documents-22": "documents",
+      "documents-15": "documents",
+      "documents-21": "documents",
+      "documents-25": "documents",
+      "documents-01": "documents",
+      "documents-02": "documents",
+      "documents-18": "documents",
+      "documents-16b": "documents",
+      "documents-06": "documents",
+      "documents-05": "documents",
+      "documents-12": "documents",
+      "documents-26": "documents",
+      "documents-24": "documents",
+      "tables-29": "tables",
+      "tables-11": "tables",
+      "tables-17": "tables",
+      "tables-19": "tables",
+      "tables-09": "tables",
+      "tables-26": "tables",
+      "tables-07": "tables",
+      "tables-28": "tables",
+      "tables-06": "tables",
+      "tables-22": "tables",
+      "tables-03": "tables",
+      "tables-02": "tables",
+      "tables-04": "tables",
+      "tables-25": "tables",
+      "tables-12": "tables",
+      "tables-21": "tables",
+      "tables-30": "tables",
+      "tables-20": "tables",
+      "tables-27": "tables",
+      "tables-01": "tables"
+     }
+    },
+    "qwen3-235b-a22b-2507 labels": {
+     "by": "qwen3-235b-a22b-2507",
+     "cost": 5.021637777777778e-05,
+     "labels": {
+      "calculate-03": "calculate",
+      "calculate-28": "calculate",
+      "calculate-09": "calculate",
+      "calculate-07": "calculate",
+      "calculate-16": "calculate",
+      "calculate-27": "calculate",
+      "calculate-02": "calculate",
+      "calculate-13": "calculate",
+      "calculate-15": "calculate",
+      "calculate-14": "calculate",
+      "calculate-30": "calculate",
+      "calculate-10": "calculate",
+      "calculate-21": "calculate",
+      "calculate-26": "calculate",
+      "calculate-11": "calculate",
+      "calculate-06": "calculate",
+      "calculate-29": "calculate",
+      "calculate-05": "calculate",
+      "calculate-22": "calculate",
+      "calculate-04": "calculate",
+      "documents-03": "documents",
+      "documents-10": "calculate",
+      "documents-14": "calculate",
+      "documents-28": "calculate",
+      "documents-17": "documents",
+      "documents-08": "documents",
+      "documents-09": "documents",
+      "documents-22": "documents",
+      "documents-15": "documents",
+      "documents-21": "documents",
+      "documents-25": "tables",
+      "documents-01": "documents",
+      "documents-02": "documents",
+      "documents-18": "documents",
+      "documents-16b": "documents",
+      "documents-06": "tables",
+      "documents-05": "documents",
+      "documents-12": "documents",
+      "documents-26": "documents",
+      "documents-24": "calculate",
+      "tables-29": "tables",
+      "tables-11": "tables",
+      "tables-17": "tables",
+      "tables-19": "tables",
+      "tables-09": "tables",
+      "tables-26": "tables",
+      "tables-07": "tables",
+      "tables-28": "tables",
+      "tables-06": "tables",
+      "tables-22": "tables",
+      "tables-03": "tables",
+      "tables-02": "tables",
+      "tables-04": "tables",
+      "tables-25": "tables",
+      "tables-12": "tables",
+      "tables-21": "tables",
+      "tables-30": "tables",
+      "tables-20": "tables",
+      "tables-27": "tables",
+      "tables-01": "tables"
+     }
+    }
    }
   },
   "software": {
@@ -1209,12 +2463,186 @@
   "tech": {
    "name": "Tech company",
    "about": "Coding, plus questions about company documents.",
-   "ready": false,
+   "ready": true,
    "shares": {
     "write": 2,
     "debug": 2,
     "explain": 1,
     "documents": 2
+   },
+   "labels": {
+    "Keywords": {
+     "by": null,
+     "cost": 0.0,
+     "labels": {
+      "write-20": "unsure",
+      "write-27": "unsure",
+      "write-22": "unsure",
+      "write-06": "unsure",
+      "write-26": "unsure",
+      "write-15": "unsure",
+      "write-28": "unsure",
+      "write-11": "write",
+      "write-07": "unsure",
+      "write-08": "unsure",
+      "write-05": "unsure",
+      "write-18": "unsure",
+      "write-17b": "unsure",
+      "write-04": "unsure",
+      "write-12": "unsure",
+      "write-01": "unsure",
+      "write-02": "unsure",
+      "write-19": "unsure",
+      "write-24": "unsure",
+      "write-29": "unsure",
+      "debug-22": "unsure",
+      "debug-14": "unsure",
+      "debug-29": "unsure",
+      "debug-24": "unsure",
+      "debug-23": "unsure",
+      "debug-12": "unsure",
+      "debug-01": "unsure",
+      "debug-27": "unsure",
+      "debug-30": "unsure",
+      "debug-05": "unsure",
+      "debug-25": "unsure",
+      "debug-03": "unsure",
+      "debug-11": "unsure",
+      "debug-26": "unsure",
+      "debug-20": "unsure",
+      "debug-02": "unsure",
+      "debug-10": "unsure",
+      "debug-09": "unsure",
+      "debug-21": "unsure",
+      "debug-06": "unsure",
+      "explain-08": "unsure",
+      "explain-22": "unsure",
+      "explain-20": "unsure",
+      "explain-07": "unsure",
+      "explain-04": "unsure",
+      "explain-01": "explain",
+      "explain-05": "unsure",
+      "explain-13": "unsure",
+      "explain-02": "explain",
+      "explain-23": "unsure",
+      "explain-03": "unsure",
+      "explain-18": "unsure",
+      "explain-24": "unsure",
+      "explain-06": "explain",
+      "explain-27": "explain",
+      "explain-10": "unsure",
+      "explain-11": "explain",
+      "explain-16": "unsure",
+      "explain-12": "explain",
+      "explain-14": "explain",
+      "documents-03": "documents",
+      "documents-10": "documents",
+      "documents-14": "documents",
+      "documents-28": "documents",
+      "documents-17": "documents",
+      "documents-08": "documents",
+      "documents-09": "documents",
+      "documents-22": "documents",
+      "documents-15": "documents",
+      "documents-21": "documents",
+      "documents-25": "explain",
+      "documents-01": "documents",
+      "documents-02": "documents",
+      "documents-18": "documents",
+      "documents-16b": "documents",
+      "documents-06": "documents",
+      "documents-05": "documents",
+      "documents-12": "documents",
+      "documents-26": "documents",
+      "documents-24": "documents"
+     }
+    },
+    "qwen3-235b-a22b-2507 labels": {
+     "by": "qwen3-235b-a22b-2507",
+     "cost": 3.275296666666667e-05,
+     "labels": {
+      "write-20": "write",
+      "write-27": "write",
+      "write-22": "write",
+      "write-06": "write",
+      "write-26": "write",
+      "write-15": "write",
+      "write-28": "write",
+      "write-11": "write",
+      "write-07": "write",
+      "write-08": "write",
+      "write-05": "write",
+      "write-18": "write",
+      "write-17b": "write",
+      "write-04": "write",
+      "write-12": "write",
+      "write-01": "write",
+      "write-02": "write",
+      "write-19": "write",
+      "write-24": "write",
+      "write-29": "explain",
+      "debug-22": "debug",
+      "debug-14": "debug",
+      "debug-29": "debug",
+      "debug-24": "debug",
+      "debug-23": "debug",
+      "debug-12": "debug",
+      "debug-01": "debug",
+      "debug-27": "debug",
+      "debug-30": "debug",
+      "debug-05": "debug",
+      "debug-25": "debug",
+      "debug-03": "debug",
+      "debug-11": "debug",
+      "debug-26": "debug",
+      "debug-20": "debug",
+      "debug-02": "debug",
+      "debug-10": "debug",
+      "debug-09": "debug",
+      "debug-21": "debug",
+      "debug-06": "debug",
+      "explain-08": "debug",
+      "explain-22": "debug",
+      "explain-20": "debug",
+      "explain-07": "explain",
+      "explain-04": "debug",
+      "explain-01": "explain",
+      "explain-05": "explain",
+      "explain-13": "debug",
+      "explain-02": "explain",
+      "explain-23": "explain",
+      "explain-03": "debug",
+      "explain-18": "debug",
+      "explain-24": "debug",
+      "explain-06": "debug",
+      "explain-27": "explain",
+      "explain-10": "debug",
+      "explain-11": "explain",
+      "explain-16": "explain",
+      "explain-12": "explain",
+      "explain-14": "explain",
+      "documents-03": "documents",
+      "documents-10": "documents",
+      "documents-14": "documents",
+      "documents-28": "documents",
+      "documents-17": "documents",
+      "documents-08": "documents",
+      "documents-09": "documents",
+      "documents-22": "documents",
+      "documents-15": "documents",
+      "documents-21": "documents",
+      "documents-25": "documents",
+      "documents-01": "documents",
+      "documents-02": "documents",
+      "documents-18": "documents",
+      "documents-16b": "documents",
+      "documents-06": "documents",
+      "documents-05": "documents",
+      "documents-12": "unsure",
+      "documents-26": "documents",
+      "documents-24": "documents"
+     }
+    }
    }
   }
  }

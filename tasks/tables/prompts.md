@@ -1112,7 +1112,7 @@ tot = lambda x: int(x['north']) + int(x['south']) + int(x['online'])
 print(max(rows, key=tot)['month'])
 ```
 ### answer
-text jan
+text jan | january
 
 ## tables-29
 ### messy

@@ -1,0 +1,251 @@
+{
+  "preset": "Engineering firm",
+  "models": [
+    "gpt-5",
+    "gemma-4-31b",
+    "qwen3-235b-a22b-2507",
+    "deepseek-v4.1-flash"
+  ],
+  "judge": "gemini-helium",
+  "budget_per_1000": null,
+  "within_points": null,
+  "baseline": "gpt-5",
+  "routes": {
+    "calculate": [
+      "deepseek-v4.1-flash",
+      "gpt-5",
+      "gemma-4-31b",
+      "qwen3-235b-a22b-2507"
+    ],
+    "documents": [
+      "deepseek-v4.1-flash",
+      "gemma-4-31b",
+      "gpt-5",
+      "qwen3-235b-a22b-2507"
+    ],
+    "tables": [
+      "deepseek-v4.1-flash",
+      "gpt-5",
+      "qwen3-235b-a22b-2507",
+      "gemma-4-31b"
+    ]
+  },
+  "choosing": {
+    "calculate": [
+      {
+        "model": "deepseek-v4.1-flash",
+        "score": 1.0,
+        "cost": 4.764815e-05,
+        "worst_likely_gap": 0.0,
+        "verdict": "best score"
+      },
+      {
+        "model": "gpt-5",
+        "score": 1.0,
+        "cost": 0.01283875,
+        "worst_likely_gap": -0.14285714285714285,
+        "verdict": "close enough"
+      },
+      {
+        "model": "gemma-4-31b",
+        "score": 0.95,
+        "cost": 0.000147526575,
+        "worst_likely_gap": -0.19047619047619047,
+        "verdict": "close enough"
+      },
+      {
+        "model": "qwen3-235b-a22b-2507",
+        "score": 0.9,
+        "cost": 0.00019727554999999998,
+        "worst_likely_gap": -0.2857142857142857,
+        "verdict": "can't tell"
+      }
+    ],
+    "documents": [
+      {
+        "model": "deepseek-v4.1-flash",
+        "score": 1.0,
+        "cost": 6.42859e-05,
+        "worst_likely_gap": 0.0,
+        "verdict": "best score"
+      },
+      {
+        "model": "gemma-4-31b",
+        "score": 1.0,
+        "cost": 6.8242375e-05,
+        "worst_likely_gap": -0.14285714285714285,
+        "verdict": "close enough"
+      },
+      {
+        "model": "gpt-5",
+        "score": 1.0,
+        "cost": 0.0040745625,
+        "worst_likely_gap": -0.14285714285714285,
+        "verdict": "close enough"
+      },
+      {
+        "model": "qwen3-235b-a22b-2507",
+        "score": 0.85,
+        "cost": 8.25289e-05,
+        "worst_likely_gap": -0.3333333333333333,
+        "verdict": "can't tell"
+      }
+    ],
+    "tables": [
+      {
+        "model": "deepseek-v4.1-flash",
+        "score": 1.0,
+        "cost": 7.320645e-05,
+        "worst_likely_gap": 0.0,
+        "verdict": "best score"
+      },
+      {
+        "model": "gpt-5",
+        "score": 0.95,
+        "cost": 0.0115293125,
+        "worst_likely_gap": -0.19047619047619047,
+        "verdict": "close enough"
+      },
+      {
+        "model": "qwen3-235b-a22b-2507",
+        "score": 0.9,
+        "cost": 0.0005191397000000001,
+        "worst_likely_gap": -0.2857142857142857,
+        "verdict": "can't tell"
+      },
+      {
+        "model": "gemma-4-31b",
+        "score": 0.85,
+        "cost": 0.000216148125,
+        "worst_likely_gap": -0.3333333333333333,
+        "verdict": "can't tell"
+      }
+    ]
+  },
+  "recommended": "Always deepseek-v4.1-flash",
+  "right_labels": {
+    "Keywords": 0.8555555555555555,
+    "qwen3-235b-a22b-2507 labels": 0.9
+  },
+  "strategies": [
+    {
+      "name": "Always gpt-5",
+      "usable": true,
+      "quality": 0.9857142857142857,
+      "tasks": {
+        "calculate": 1.0,
+        "documents": 1.0,
+        "tables": 0.95
+      },
+      "cost_per_1000": 9.960571428571429
+    },
+    {
+      "name": "Always gemma-4-31b",
+      "usable": true,
+      "quality": 0.9357142857142856,
+      "tasks": {
+        "calculate": 0.95,
+        "documents": 1.0,
+        "tables": 0.85
+      },
+      "cost_per_1000": 0.14448010357142857
+    },
+    {
+      "name": "Always qwen3-235b-a22b-2507",
+      "usable": true,
+      "quality": 0.8857142857142857,
+      "tasks": {
+        "calculate": 0.9,
+        "documents": 0.85,
+        "tables": 0.9
+      },
+      "cost_per_1000": 0.2564519785714286
+    },
+    {
+      "name": "Always deepseek-v4.1-flash",
+      "usable": true,
+      "quality": 1.0,
+      "tasks": {
+        "calculate": 1.0,
+        "documents": 1.0,
+        "tables": 1.0
+      },
+      "cost_per_1000": 0.059704164285714276
+    },
+    {
+      "name": "Keywords + exam routes",
+      "usable": true,
+      "quality": 1.0,
+      "tasks": {
+        "calculate": 1.0,
+        "documents": 1.0,
+        "tables": 1.0
+      },
+      "cost_per_1000": 1.16956475
+    },
+    {
+      "name": "qwen3-235b-a22b-2507 labels + exam routes",
+      "usable": true,
+      "quality": 1.0,
+      "tasks": {
+        "calculate": 1.0,
+        "documents": 1.0,
+        "tables": 1.0
+      },
+      "cost_per_1000": 0.10992054206349205
+    },
+    {
+      "name": "Perfect labels + exam routes",
+      "usable": false,
+      "quality": 1.0,
+      "tasks": {
+        "calculate": 1.0,
+        "documents": 1.0,
+        "tables": 1.0
+      },
+      "cost_per_1000": 0.059704164285714276
+    },
+    {
+      "name": "Perfect pick",
+      "usable": false,
+      "quality": 1.0,
+      "tasks": {
+        "calculate": 1.0,
+        "documents": 1.0,
+        "tables": 1.0
+      },
+      "cost_per_1000": 0.05188678571428571
+    }
+  ],
+  "final": {
+    "passed": true,
+    "broken_rules": [],
+    "average_drop": 0.0,
+    "task_drops": {
+      "calculate": 0.0,
+      "documents": 0.0,
+      "tables": 0.0
+    },
+    "likely_difference": [
+      0.0,
+      0.0
+    ],
+    "new_scores": {
+      "calculate": 1.0,
+      "documents": 1.0,
+      "tables": 1.0
+    },
+    "old_scores": {
+      "calculate": 1.0,
+      "documents": 1.0,
+      "tables": 1.0
+    },
+    "new_cost_per_1000": 0.05089241428571428,
+    "old_cost_per_1000": 8.88067857142857
+  },
+  "judge_agreement": null,
+  "judge_related_to": [
+    "gemma-4-31b"
+  ],
+  "times_unseen_used": 4
+}

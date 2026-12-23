@@ -72,7 +72,7 @@ Book everything through Tripdesk. Take the train if the journey is under 4 hours
 SECURITY RULES
 Laptops must be encrypted. Passwords need at least 14 characters. Customer data must never be copied into test environments. Report a lost laptop to the security team within 1 hour. Admin tools only work over the VPN. USB storage is not allowed. Contractor accounts are switched off after 90 days unless a manager renews them.
 ### answer
-number 30 exactly
+text 30 | 29 but not 60
 
 ## documents-04
 ### messy
@@ -396,9 +396,9 @@ Everyone starts with 20 days of annual leave. You get one extra day for each ful
 ### answer
 text tomas reyes | tomas but not priya nair | priya
 
-## documents-16
+## documents-16b
 ### messy
-who do I ask about a hotfix as release manager? its 10 december 2026 today
+I need a hotfix approved, whats the name of the release manager now? its 10 december 2026 today
 ### data
 RELEASE PROCESS
 Normal releases go out on Tuesdays and Thursdays. There are no normal releases from 15 December to 4 January, both days included. A hotfix needs approval from the release manager and the on-call lead. Roll back if the error rate stays above 2% for 5 minutes. The release manager is Jonah Weiss.
