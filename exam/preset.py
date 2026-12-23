@@ -1,9 +1,11 @@
 """Read a preset: its settings, and its prompts from one Markdown file per task.
 
 Each prompt looks like this. Code tasks have solution and tests, debug adds broken,
-and judged tasks have key point instead.
+and judged tasks have key point instead. messy asks for the same thing the way people
+really type. Any code is pasted after it, or where it says [code].
 
     ## write-01
+    ### messy
     ### prompt
     ### solution
     ### tests
@@ -36,10 +38,12 @@ def read_prompts(text):
 
 
 class Preset:
-    def __init__(self, name, folder=None, out=None):
-        self.name = name
+    def __init__(self, name, folder=None, out=None, neat=False):
+        self.name, self.neat = name + (" (neat wording)" if neat else ""), neat
         self.folder = Path(folder or ROOT / "presets" / name)
-        self.out = Path(out or ROOT / "results" / "exam" / name)
+        base = Path(out or ROOT / "results" / "exam" / name)
+        self.ledger = base / "spending.jsonl"  # both wordings share one spending cap
+        self.out = base / "neat" if neat else base
         self.settings = json.loads((self.folder / "preset.json").read_text())
         self.models, self.tasks = self.settings["models"], self.settings["tasks"]
         self.prompts = {t: read_prompts((self.folder / f"{t}.md").read_text()) for t in self.tasks}
@@ -61,7 +65,8 @@ class Preset:
             if rules["graded_by"] not in NEEDS:
                 raise ValueError(f"{task}: graded_by must be tests or judge")
             for name, p in self.prompts[task].items():
-                missing = {k for k in NEEDS[rules["graded_by"]] if not p.get(k)}
+                needs = NEEDS[rules["graded_by"]] | (set() if self.neat else {"messy"})
+                missing = {k for k in needs if not p.get(k)}
                 if missing:
                     raise ValueError(f"{name} has no {', '.join(sorted(missing))}")
             if len(self.prompts[task]) <= self.settings["prompts_for_choosing"]:
@@ -84,15 +89,20 @@ class Preset:
         """Exactly what a model is sent. Solutions, tests and key points are never included."""
         return self.said(p) + (CODE_ONLY if self.tasks[task]["graded_by"] == "tests" else "")
 
-    @staticmethod
-    def said(p):
+    def said(self, p):
         """The person's own words and code. A labeller sees only this: the added code instruction would give the task away."""
-        return p["prompt"] + (f"\n\n```python\n{p['broken']}\n```" if "broken" in p else "")
+        if self.neat:
+            return p["prompt"] + (f"\n\n```python\n{p['broken']}\n```" if "broken" in p else "")
+        pasted = re.search(r"```\w*\n(.*?)\n```", p["prompt"], re.DOTALL)
+        code = p.get("broken") or (pasted.group(1) if pasted else "")
+        if "[code]" in p["messy"]:
+            return p["messy"].replace("[code]", code)
+        return p["messy"] + (f"\n\n{code}" if code else "")
 
     def fingerprint(self):
         """Changes if any prompt, test or checklist changes. Models, definitions, keywords and shares may change freely."""
         graded = {t: [rules["graded_by"], rules.get("checklist")] for t, rules in self.tasks.items()}
-        parts = [self.prompts, graded, self.settings["prompts_for_choosing"], self.settings["max_output_tokens"]]
+        parts = [self.neat, self.prompts, graded, self.settings["prompts_for_choosing"], self.settings["max_output_tokens"]]
         return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
 
     def freeze(self):

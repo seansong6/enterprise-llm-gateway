@@ -12,7 +12,8 @@ Usage, in order:
   python -m exam compare           compare strategies, check the best one on unseen prompts (free)
   python -m exam compare --budget 5    the same, for at most $5 per 1,000 prompts (free)
 
-Add --preset NAME to use another folder in presets/.
+Add --preset NAME to use another folder in presets/. Add --neat to use the tidy wording instead of
+the messy one: answers are kept apart, but the spending cap is shared.
 """
 import argparse
 import hashlib
@@ -96,7 +97,7 @@ def run_judge(preset, key, send=None):
                 continue
             if answers[name, model]["status"] == "answered":  # no complete answer scores 0 without a judge
                 lists[name] = preset.tasks[task]["checklist"]
-                jobs.append((name, model, judge, judge_text(p["prompt"], p["key point"], answers[name, model]["text"], lists[name])))
+                jobs.append((name, model, judge, judge_text(preset.said(p), p["key point"], answers[name, model]["text"], lists[name])))
     if not jobs:
         raise SystemExit("Collect the answers first: python -m exam answers --go")
     checklists = {json.dumps(sorted(c)): c for c in lists.values()}
@@ -124,7 +125,7 @@ def human(preset, ask=input):
     todo = [s for s in sample if (s[1], s[2]) not in done]
     for count, (task, name, model) in enumerate(todo, 1):
         p, checklist = preset.prompts[task][name], preset.tasks[task]["checklist"]
-        print(f"\n{'=' * 70}\n{count} of {len(todo)}\n{p['prompt']}\n\nKEY POINT: {p['key point']}\n\nANSWER:\n{answers[name, model]['text']}\n{'-' * 70}")
+        print(f"\n{'=' * 70}\n{count} of {len(todo)}\n{preset.said(p)}\n\nKEY POINT: {p['key point']}\n\nANSWER:\n{answers[name, model]['text']}\n{'-' * 70}")
         marks = {}
         for item, rule in checklist.items():
             mark = ""
@@ -312,13 +313,14 @@ def main():
     parser = argparse.ArgumentParser(prog="python -m exam", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("step", choices=["check", "plan", "answers", "status", "judge", "human", "labels", "compare"])
     parser.add_argument("--preset", default="tech")
+    parser.add_argument("--neat", action="store_true", help="use the tidy wording of the prompts")
     parser.add_argument("--go", action="store_true", help="make the paid calls")
     parser.add_argument("--first", type=int, help="with plan or answers: only this many prompts per task")
     parser.add_argument("--budget", type=float, help="with compare: dollars per 1,000 prompts")
     args = parser.parse_args()
     if (args.first is not None and args.first < 1) or (args.budget is not None and not 0 < args.budget < float("inf")):
         parser.error("--first and --budget must be above 0")
-    preset = Preset(args.preset)
+    preset = Preset(args.preset, neat=args.neat)
     try:
         if args.step in ("answers", "judge", "labels"):
             if not args.go:

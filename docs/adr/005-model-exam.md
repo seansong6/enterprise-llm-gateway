@@ -27,6 +27,13 @@ A strategy is a model choice for every prompt, plus what it costs to choose. Eve
 - **With a budget:** the best quality that fits, found by checking every mix of models. It is compared with the best single model that also fits.
 - The strategy is picked on the choosing prompts. Only that one is then scored on the unseen prompts.
 
+## Two wordings of every prompt
+The author's review: the first prompts were too neat to test routing. So each one now has a messy version, based on reading WildBench's 149 one-message coding prompts. Of those, 36% start in lowercase, 2% mark their code as code, and 21% mention an error.
+
+- **Messy is the main exam.** Neat is kept for comparison, with the same tests, to show how much each model loses when the prompt is messy.
+- **The mess changes how something is said, not what is needed.** Every rule the hidden tests check should still be there, sometimes only as an example or an error message. A test checks that every function name and tested error appears. The other rules were checked by reading them against the tests.
+- **It matters for labelling.** The same keyword rules get 85 of 90 neat prompts right, and 12 of 90 messy ones. Those keywords were written for the neat prompts, so this shows how easily such rules break, not how good keywords could be.
+
 ## Decisions
 - **When a cheaper model wins:** its likely worst gap to the best model must be within 20 points. We add one imaginary prompt it gets wrong, because 20 equal results don't prove two models never differ. In practice it may miss about one more prompt in 20 than the best model, but not two. Otherwise the verdict is "can't tell" and the stronger model stays. The limit was 15 at first. A rehearsal with fake models showed that it refused a model scoring 98% against 100%.
 - **Final check:** average at most 5 points lower, no task more than 10 points lower, and either cheaper or better.
@@ -38,9 +45,8 @@ A strategy is a model choice for every prompt, plus what it costs to choose. Eve
 ## Limits
 - 20 prompts can only show large differences, and 10 unseen prompts are a light check.
 - The prompts, tests and key points were written by Claude and need the author's review. They are small, single-file Python problems, and the explanations cover a few other languages.
-- The prompts are neater than real ones. The author's review: people often paste code and ask "what does this do?" or "why isn't my code running?", without stating the rules it should follow. This exam gives every rule, because the hidden tests need them to be fair. So it measures coding skill, not how well a model works out what a vague request means. A second set should come from real prompts.
-- Labelling looks too easy here. Free keywords get 85 of the 90 prompts right, because almost every prompt says "Write" or "Fix it". This set can't show which labeller is better.
-- Real prompts that are already sorted exist. WildBench (CC BY 4.0) has 1,024 from real chats in 11 categories, each with a checklist. EditBench (Apache 2.0) has 540 real code-editing requests with tests. Moving to these was suggested by the author and is not done yet.
+- The messy wording was written by an AI imitating people. It is shorter than real prompts (about 370 characters in the middle, against 870 in WildBench) and still states every rule the tests check, which real people often don't.
+- WildBench (CC BY 4.0) has 1,024 real chat prompts in 11 categories, but puts all coding together and has no tests. It is used here for style, and is a good source for testing the labeller on real prompts. That is not done yet.
 - Reusing the unseen prompts for each new model weakens them. The report counts the uses.
 - Speed is recorded for each call but isn't used to choose yet.
 - The gateway does not use these routes yet. It would first need to label prompts as write, debug or explain.

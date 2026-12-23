@@ -71,7 +71,7 @@ To rebuild `data/`, download `bench-release.tar.gz` (1.28 GB) at revision b95870
 
 ## The model exam
 
-Benchmarks go out of date and don't match every company's work. The exam gives any set of models your own tasks, then compares whole routing strategies on the results: one model for everything, keyword labels, model labels, routes built from the scores, or a plan you write yourself. The first preset, `presets/tech`, covers writing, debugging and explaining code. No model has taken it yet, so there are no results.
+Benchmarks go out of date and don't match every company's work. The exam gives any set of models your own tasks, then compares whole routing strategies on the results: one model for everything, keyword labels, model labels, routes built from the scores, or a plan you write yourself. The first preset, `presets/tech`, covers writing, debugging and explaining code. Every prompt comes in two wordings: messy, the way people really type, and neat. No model has taken it yet, so there are no results.
 
 ```sh
 python -m exam check          # is the exam itself sound? (free)
@@ -86,7 +86,7 @@ python -m exam compare        # compare strategies, check the best on unseen pro
 python -m exam compare --budget 5   # the same, for at most $5 per 1,000 prompts (free)
 ```
 
-To add a model, add its details to `presets/tech/preset.json`. Code written by models runs in the macOS sandbox, so `check` and `compare` need a Mac. See [why it exists and how it decides](docs/adr/005-model-exam.md).
+Add `--neat` to any step to use the neat wording. To add a model, add its details to `presets/tech/preset.json`. Code written by models runs in the macOS sandbox, so `check` and `compare` need a Mac. See [why it exists and how it decides](docs/adr/005-model-exam.md).
 
 ## The local app
 

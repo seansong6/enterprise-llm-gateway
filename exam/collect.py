@@ -36,7 +36,7 @@ def sender(preset):
 
 def budget_for(preset):
     """One ledger and one cap for the whole exam: answers and judging together."""
-    return Budget(preset.out / "spending.jsonl", preset.settings["spending_cap"])
+    return Budget(preset.ledger, preset.settings["spending_cap"])
 
 
 def collect(jobs, path, budget, key, max_output, send, check=None, give_up=True, sleep=time.sleep):

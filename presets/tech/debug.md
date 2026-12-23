@@ -3,6 +3,10 @@
 Written for this project. Every broken version must fail the hidden tests, and every solution must pass.
 
 ## debug-01
+### messy
+[code]
+
+this is supposed to give me the position of the first thing in a sorted list thats >= target. if i have 1,2,2,2,3 and look for 2 it gives me a random one of the 2s not the first. and if everything is smaller it should give len(xs) but it gives one less. list is huge so dont make it slow
 ### prompt
 `first_at_least(xs, target)` should return the position of the first value in a sorted list that is >= target, or len(xs) if there is none. It sometimes gives the wrong position when values repeat, and it can miss the end of the list. Fix it, and keep it fast for long lists.
 ### broken
@@ -42,6 +46,8 @@ assert f(L(range(100000)), 70000) == 70000 and L.n < 100
 ```
 
 ## debug-02
+### messy
+Tags are leaking between my articles!! I make one article, then another one with no tags and it already has "new" in it twice. Also when I pass my own list, it shouldn't be changed, not now and not when I add a tag to the article later. Going crazy
 ### prompt
 Tags from one article keep appearing on other articles. `new_article(title, tags=None)` should also leave the caller's own list alone, both now and if the article is tagged later. Fix it.
 ### broken
@@ -65,6 +71,8 @@ e = []; new_article("d", e); assert e == []
 ```
 
 ## debug-03
+### messy
+every discount is the same?? make_discounts([10,50,0]) should give me 3 functions, 10% off, 50% off and nothing off, price in cents, rounded down. they all do the last one
 ### prompt
 `make_discounts(rates)` should return one function per rate, each taking a price in cents and returning the price after that percentage off, rounded down. Every function gives the same discount. Fix it.
 ### broken
@@ -91,6 +99,8 @@ r = [10, 20]; f = make_discounts(r); r[0] = 90; assert f[0](100) == 90
 ```
 
 ## debug-04
+### messy
+cleaning up expired sessions but some always stay in the list. should remove everything where ends is now or earlier, from the same list (other code holds on to it), and return how many it removed
 ### prompt
 `drop_expired(sessions, now)` should remove every session whose "ends" is at or before `now` from the list it is given, in place, and return how many it removed. It leaves some expired sessions behind. Fix it.
 ### broken
@@ -117,6 +127,8 @@ assert drop_expired(x, 5) == 4 and y == [{"ends": 9}] and drop_expired(x, 5) == 
 ```
 
 ## debug-05
+### messy
+hey the invoice total is sometimes one cent wrong, accounting is on my case. lines are like ("0.35", 3), price is text and can have more than 2 decimals. should add up everything exactly and only round once at the very end, half a cent goes up, so 1.005 -> "1.01". returns text with always 2 decimals, "0.00" if theres nothing
 ### prompt
 `invoice_total(lines)` takes (price_text, quantity) pairs such as ("0.35", 3) and should return the exact total as a string with two decimals, rounding half a cent up. Prices can have more than two decimals, and only the final total is rounded. It is sometimes a cent out. Fix it.
 ### broken
@@ -144,6 +156,8 @@ assert f([("0.004", 1)] * 5) == "0.02" and f([("0.125", 1)]) == "0.13" and f([("
 ```
 
 ## debug-06
+### messy
+Game of life homework, the output is garbage and ALSO my original grid gets changed which it shouldnt. outside the grid counts as dead, it doesnt wrap around
 ### prompt
 `step(grid)` should return the next state of Conway's Game of Life for a grid of 0s and 1s, where cells outside the grid are dead, without changing the input. The results are wrong and the original grid changes. Fix it.
 ### broken
@@ -182,6 +196,8 @@ assert step([[1, 0, 0], [0, 0, 0], [1, 0, 1]]) == [[0, 0, 0], [0, 1, 0], [0, 0, 
 ```
 
 ## debug-07
+### messy
+days_in_month(1900, 2) says 29 but my calendar says 28?? 2000 was 29 though. should be right for any year. oh and month 13 or 0 should be a ValueError, 0 gives me december right now
 ### prompt
 `days_in_month(year, month)` is wrong for some Februaries. Fix it for every year in the Gregorian calendar, and make it raise ValueError for a month outside 1 to 12.
 ### broken
@@ -213,6 +229,10 @@ for m in (0, 13, -1):
 ```
 
 ## debug-08
+### messy
+reading amounts from an accounting export into cents. brackets mean negative, (1,234.50) should be -123450. problems: 12.5 comes out wrong should be 1250, and -0.50 comes out positive. $ can be anywhere at the front, inside or outside of the bracket or after the minus. some have no decimals at all
+
+[code]
 ### prompt
 `parse_amount(text)` reads amounts from an accounting export and returns cents as an integer. Brackets mean negative, so "(1,234.50)" is -123450. Amounts may have a leading "$" inside or outside the brackets, a leading minus sign, and zero, one or two decimals. Some come out wrong. Fix it.
 ### broken
@@ -243,6 +263,8 @@ assert f("($2.00)") == -200 and f("$(2.00)") == -200 and f("-0.50") == -50 and f
 ```
 
 ## debug-09
+### messy
+page numbers are off on my site. 20 items, 10 per page and it says 3 pages?? also has_next is true on the last page, and last should stop at the real number of items (21 not 30). if there are no items it should be 1 page, showing 0 to 0. pages start at 1
 ### prompt
 `page_info(total, per_page, page)` should return a dictionary with "pages" (at least 1), "first" and "last" (the item numbers shown, counting from 1, or both 0 when there are no items) and "has_next". Pages count from 1. The last page is wrong. Fix it.
 ### broken
@@ -267,6 +289,10 @@ assert f(0, 10, 1) == (1, 0, 0, False) and f(3, 10, 1) == (1, 1, 3, False)
 ```
 
 ## debug-10
+### messy
+My cache thing gives wrong answers when I use keyword args, f(1, b=2) and f(1, b=3) come back the same. order of the keywords shouldnt matter tho. also when the function returns None it runs it again every single time, that ones slow so it needs to remember None too
+
+[code]
 ### prompt
 This `remember` decorator should cache results. It returns wrong answers when keyword arguments are used, and it calls the function again every time the result was None. Calls may use any hashable arguments. f(1, 2) and f(a=1, b=2) may be cached separately, but keyword order must not matter. Fix it.
 ### broken
@@ -300,6 +326,8 @@ assert f(0) is None and f(0) is None and len(calls) == 5
 ```
 
 ## debug-11
+### messy
+normalise([1,3]) works, [0.25, 0.75]. but normalise(x for x in ...) gives me an empty list?? no error or anything. also if it all adds up to 0 just give zeros back, same length, right now it crashes
 ### prompt
 `normalise(values)` should turn numbers into shares that add up to 1. It works for lists but gives an empty result for generators. If the total is 0 it should return a list of zeros of the same length. Fix it.
 ### broken
@@ -324,6 +352,8 @@ assert normalise(iter([5])) == [1] and normalise([1, -1]) == [0, 0]
 ```
 
 ## debug-12
+### messy
+It says v2.9 is newer than v2.10. files look like report-v2.10.csv, can be v2 or v1.2.3 or whatever. v2 and v2.0 are the same version, if theyre equal I want the one thats first in the list
 ### prompt
 `latest(files)` gets names like "report-v2.10.csv" and should return the one with the highest version. Versions can have any number of parts, "v2" is the same version as "v2.0", and for equal versions the earlier name in the list wins. It thinks 2.9 is newer than 2.10. Fix it.
 ### broken
@@ -351,6 +381,10 @@ assert f(["x-v1.2.3.csv", "x-v1.2.csv"]) == "x-v1.2.3.csv" and f(["x-v10.csv", "
 ```
 
 ## debug-13
+### messy
+[code]
+
+finds all routes from a to b without visiting a place twice, but its missing some. a->b->d and a->c->b->d should both be there but i only get one of them. should be a sorted list
 ### prompt
 `all_routes(graph, start, end)` should return every route from start to end that never visits a place twice, as a sorted list of lists. It misses routes that share a place with an earlier route. Fix it.
 ### broken
@@ -388,6 +422,8 @@ assert all_routes(g, "a", "z") == [] and all_routes(g, "a", "a") == [["a"]] and 
 ```
 
 ## debug-14
+### messy
+Need to drop duplicate rows but keep the order and it shuffles them. also dies with unhashable type list bc some rows have lists or dicts in them. keep the first one of each. 1 and True are not the same thing for us btw
 ### prompt
 `unique_rows(rows)` should remove repeated dictionaries from a list, keeping the first of each in the original order. Values can be lists or nested dictionaries, and 1 and True must be treated as different. It loses the order and crashes on lists. Fix it.
 ### broken
@@ -421,6 +457,8 @@ assert len(f([{"a": 1}, {"a": True}])) == 2 and len(f([{"n": {"x": [1]}}, {"n": 
 ```
 
 ## debug-15
+### messy
+strip_comments eats my actual sql. "a /* x */ b /* y */ c" loses the b. comments can go over several lines. -- comments go to the end of the line but keep the newline. and dont touch anything inside 'quotes', like '-- no' is just text there. a doubled '' inside quotes is an escaped quote
 ### prompt
 `strip_comments(sql)` should remove /* ... */ comments, which can span lines, and `--` comments up to the end of their line, keeping the line break. Text inside single quotes must be left alone, where '' is an escaped quote. It deletes code between two comments. Fix it.
 ### broken
@@ -445,6 +483,8 @@ assert f("'it''s -- ok'") == "'it''s -- ok'" and f("/* -- */ x") == " x" and f("
 ```
 
 ## debug-16
+### messy
+ValueError: month must be in 1..12. happens when i add 1 month to november. also jan 31 + 1 month blows up, should just be the last day of feb then. n can be negative too
 ### prompt
 `add_months(day, n)` takes a `datetime.date` and should move it by n months, which can be negative. If the day does not exist in the new month, use that month's last day. It crashes for some dates. Fix it.
 ### broken
@@ -474,6 +514,8 @@ assert f(D(2026, 1, 15), -1) == D(2025, 12, 15) and f(D(2026, 12, 1), 13) == D(2
 ```
 
 ## debug-17
+### messy
+Calendar shows free time when im actually in a meeting. I think its when one meeting is inside another one, 9-12 and 10-11, then it says im free from 11. also some meetings are before or after the working day, or go past the end of it, and those mess it up. meetings arent sorted. want list of (start, end) tuples
 ### prompt
 `free_slots(busy, day_start, day_end)` gets (start, end) meetings in any order and should return the free gaps in the day as a list of tuples. Meetings can overlap, contain each other, or run outside the day. It reports gaps that are not free. Fix it.
 ### broken
@@ -510,6 +552,8 @@ assert f([(5, 6), (20, 21)], 8, 17) == [(8, 17)] and f([(16, 19)], 8, 17) == [(8
 ```
 
 ## debug-18
+### messy
+Moving average is slightly off after the first number and gets worse. moving_average([1,2,3,4], 2) should be 1.5 2.5 3.5. and if the list is shorter than size I want []. window is like 50000 sometimes so keep it fast
 ### prompt
 `moving_average(xs, size)` should return the average of each full window as you slide along the list. After the first window the numbers drift. It should return an empty list when there are fewer values than `size`. Fix it, and keep it fast for large windows.
 ### broken
@@ -542,6 +586,10 @@ import time; t = time.time(); assert len(f(list(range(200000)), 50000)) == 15000
 ```
 
 ## debug-19
+### messy
+Jobs are failing and I cant tell why bc it only gives me the position. I want (results, errors), errors should be (position, the exception). and a failed one shouldnt add anything to results, right now it repeats the previous result or crashes. also ctrl+c doesnt stop it, it just carries on, thats annoying. sys.exit should get through too
+
+[code]
 ### prompt
 `run_all(jobs)` calls each function in a list and should return (results, errors). `results` holds the return values of the jobs that worked, and `errors` holds (position, exception) for the ones that raised an ordinary Exception. KeyboardInterrupt and SystemExit must not be swallowed. Errors are vanishing. Fix it.
 ### broken
@@ -583,6 +631,8 @@ else: raise AssertionError
 ```
 
 ## debug-20
+### messy
+this should be shortest path but its giving 10 when theres a way that costs 3 (a->c->b instead of a->b directly). None if you cant get there. costs are never negative
 ### prompt
 `cheapest(graph, start, end)` should return the lowest total cost between two places, or None if you can't get there. `graph` maps a place to {neighbour: cost} with costs of 0 or more. It sometimes returns a cost that is too high. Fix it.
 ### broken
@@ -624,6 +674,8 @@ assert cheapest(g, "a", "b") == 3 and cheapest(g, "a", "d") == 4 and cheapest(g,
 ```
 
 ## debug-21
+### messy
+leaderboard: when two people have the same score they come out z to a, should be a to z. highest score first obviously. and it crashes with IndexError if i ask for top 10 and theres only 4 people, just give me the 4
 ### prompt
 `top_scores(scores, n)` takes a dictionary of name to score and should return the n best names, highest score first, with ties in alphabetical order. Ties come out in reverse, and asking for more names than exist should just return them all. Fix it.
 ### broken
@@ -645,6 +697,8 @@ assert top_scores(s, 3) == ["bob", "amy", "zoe"] and top_scores(s, 9) == ["bob",
 ```
 
 ## debug-22
+### messy
+Turning file paths into module names, src/pkg/tools.py -> pkg.tools. but src/server/copy.py gives me "erver.co" ???? Where did the letters go. src/ at the front isnt always there, only remove it if it is. pkg/__init__.py should just be pkg
 ### prompt
 `module_name(path)` should turn "src/pkg/tools.py" into "pkg.tools". It removes a leading "src/" and a trailing ".py" if they are there, and a file called __init__.py stands for its folder. Some names lose letters. Fix it.
 ### broken
@@ -667,6 +721,8 @@ assert f("scripts/run.py") == "scripts.run" and f("src/pkg/unit.py") == "pkg.uni
 ```
 
 ## debug-23
+### messy
+Adding up all the numbers in some nested json and the total is wrong. text like "7" is not a number, dont count it. True/False also not. for dicts it should add the values, I think its adding the keys. tuples can happen as well as lists. skip nan
 ### prompt
 `total_numbers(data)` should add up every int and float in nested lists, tuples and dictionary values. True and False are not numbers here, and neither are numbers written as text. NaN should be skipped. The total is too high for some data. Fix it.
 ### broken
@@ -703,6 +759,10 @@ assert f([float("nan"), 4]) == 4 and f({5: 1}) == 1 and f([]) == 0
 ```
 
 ## debug-24
+### messy
+test helper says the lists are the same when one of them is longer. want (position, expected, actual) for each difference, and the word "missing" if one side has nothing there. None can be a real value in the lists so dont use that
+
+[code]
 ### prompt
 `compare_lists(expected, actual)` should return a list of (position, expected, actual) for every difference. When one list is shorter, use the text "missing" for its absent values. It says two lists match when one is longer. A real value of None is allowed. Fix it.
 ### broken
@@ -732,6 +792,8 @@ assert f([None], []) == [(0, None, "missing")] and f([], []) == [] and f([None],
 ```
 
 ## debug-25
+### messy
+People disappear from teams. input is (name, team) and the same team can show up again further down, looks like only the last bunch survives. names should stay in the order they were in, teams in order of first appearance
 ### prompt
 `by_team(people)` gets (name, team) pairs and should return a dictionary from team to its names, in their original order, with teams in the order they first appear. People go missing when a team appears in two places. Fix it.
 ### broken
@@ -755,6 +817,8 @@ assert by_team([]) == {} and by_team(iter([("a", None), ("b", 1), ("c", None)]))
 ```
 
 ## debug-26
+### messy
+best_value([(2,3),(3,4)], budget) kind of thing, (cost, value), highest value i can get. but each item can only be bought ONCE and i think its buying the same one several times, best_value([(1,10)], 5) gives me 50. cost can be 0
 ### prompt
 `best_value(items, budget)` gets (cost, value) pairs, each of which can be bought at most once, and should return the highest total value within the budget. Costs are integers of 0 or more, and values are positive. It returns values that are too high. Fix it.
 ### broken
@@ -782,6 +846,8 @@ assert f([(1, 10)], 5) == 10 and f([(2, 3), (3, 4), (4, 5), (5, 6)], 5) == 7 and
 ```
 
 ## debug-27
+### messy
+Rotate 90 degrees clockwise. even square ones come out wrong, and [[1,2,3],[4,5,6]] gives nonsense, should be [[4,1],[5,2],[6,3]]. it shouldnt change the grid I pass in. empty -> empty. list of lists
 ### prompt
 `rotate(grid)` should return the grid turned 90 degrees clockwise as a list of lists, without changing the input. It only works for square grids. An empty grid gives an empty list. Fix it.
 ### broken
@@ -808,6 +874,12 @@ r = rotate([[1, 1], [1, 1]]); r[0][0] = 9; assert r[1][0] == 1
 ```
 
 ## debug-28
+### messy
+TypeError: '<' not supported between instances of 'dict' and 'dict'
+
+[code]
+
+only happens sometimes, when 2 jobs have the same priority i think. they should come out in the order they went in then. lowest number first. and take() on an empty queue should be None instead of an error
 ### prompt
 This job queue should hand out the job with the lowest priority number first, and jobs with equal priority in the order they were added. It crashes when two jobs have the same priority, because jobs are dictionaries. `take` should return None when the queue is empty. Fix it.
 ### broken
@@ -842,6 +914,8 @@ q.add(2, {"n": "e"}); assert [q.take()["n"], q.take()["n"], q.take()] == ["c", "
 ```
 
 ## debug-29
+### messy
+If one of the moves fails halfway the money is just gone. it has to be all or nothing, if anything is wrong raise ValueError and accounts is exactly like before. wrong means: account doesnt exist, amount is 0 or negative, or somebody goes below zero at any point. if its all good update the same dict. this is kinda urgent
 ### prompt
 `transfer(accounts, moves)` applies a list of (from, to, amount) moves to a dictionary of balances. Either all moves happen or none do. It should raise ValueError and leave `accounts` exactly as it was if an amount is not positive, an account does not exist, or a balance would go below zero at any step. On success it updates `accounts` in place. Money goes missing when a move fails. Fix it.
 ### broken
@@ -877,6 +951,8 @@ transfer(a, []); assert a == {"x": 7, "y": 3}
 ```
 
 ## debug-30
+### messy
+p=100 crashes with index out of range, and the others are one too far. i need nearest rank: sort, take number ceil(p/100*n) counting from 1, and p=0 is the smallest. p is a whole number 0-100. outside that or an empty list -> ValueError. it also sorts my original list, dont do that
 ### prompt
 `percentile(values, p)` should use the nearest-rank method: sort the values and take the one at position ceil(p / 100 * n), counting from 1, with p = 0 giving the smallest. `p` is a whole number from 0 to 100. Raise ValueError for no values or p out of range. p = 100 crashes, and other results are one place too high. Fix it, and don't change the input.
 ### broken

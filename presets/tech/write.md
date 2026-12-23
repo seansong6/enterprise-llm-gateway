@@ -3,6 +3,8 @@
 Written for this project. Hidden tests decide the score, so each prompt states every rule the tests check.
 
 ## write-01
+### messy
+need a python function parse_duration(text) that takes stuff like 1h30m or 45s or 2d4h and gives me back total seconds as an int. only d h m s, biggest to smallest, and you cant have the same one twice. anything weird should throw ValueError, like empty string, spaces in it, 1.5h, a minus, or just "5" with no letter
 ### prompt
 Write `parse_duration(text)`. It turns strings like "1h30m", "45s" or "2d4h" into a whole number of seconds. Units are d, h, m and s. Each unit may appear at most once, and units must go from largest to smallest. Raise ValueError for anything else, including an empty string, spaces, or a number with no unit.
 ### solution
@@ -27,6 +29,8 @@ for bad in ("", "5", "m", "1m1h", "1h1h", "1 h", "-1h", "1h30", "1.5h"):
 ```
 
 ## write-02
+### messy
+Hi so im doing a room booking thing and I have a list of (start, end) tuples, ints, not in any order. I want merge_bookings(bookings) to give me a sorted list of tuples where the ones that overlap get joined into one. (1,3) and (3,5) should also join bc theyre back to back. dont mess with the original list pls, I use it again later
 ### prompt
 Write `merge_bookings(bookings)`. Each booking is a `(start, end)` pair of integers with start < end. Return a sorted list of tuples where bookings that overlap or touch, such as (1, 3) and (3, 5), are joined. Do not change the input list.
 ### solution
@@ -50,6 +54,8 @@ x = [(5, 6), (1, 2)]; merge_bookings(x); assert x == [(5, 6), (1, 2)]
 ```
 
 ## write-03
+### messy
+our release script needs compare_versions(a, b), returns -1 / 0 / 1 like the old cmp. versions are always 3 numbers and sometimes a suffix, 1.4.2 or 1.4.2-beta.3. so 1.10.0 is bigger than 1.9.9, and 1.0.0-beta comes BEFORE 1.0.0. for the suffix split it on the dots and go piece by piece, numbers compare like numbers (beta.10 is after beta.9), words alphabetically, and a number piece is before a word piece. if one runs out first and the rest was the same the short one is first (alpha before alpha.1)
 ### prompt
 Write `compare_versions(a, b)` returning -1, 0 or 1. Versions look like "1.4.2" or "1.4.2-beta.3", with exactly three numbers. Compare the three numbers first. A version with a suffix comes before the same version without one. Compare suffixes part by part, split on dots: two numeric parts compare as numbers, two text parts compare alphabetically, and a numeric part comes before a text part. If all shared parts are equal, the shorter suffix comes first.
 ### solution
@@ -75,6 +81,8 @@ assert c("2.0.0-alpha", "1.9.9") == 1
 ```
 
 ## write-04
+### messy
+I have to parse csv lines but can't import csv (locked down environment, long story). split_csv_line(line) -> list of strings. normal commas, but fields can be in "double quotes" and then commas inside don't count, and "" inside quotes is one real quote. don't strip spaces, we had a bug from that before. empty line should give [""] and a,, is three fields. if somebody forgets to close a quote raise ValueError
 ### prompt
 Write `split_csv_line(line)` without using the csv module. Fields are separated by commas. A field may be wrapped in double quotes, in which case it can contain commas, and two double quotes in a row inside it mean one double quote. Keep spaces exactly as they are. An empty line gives `[""]`. Raise ValueError if a quoted field is never closed.
 ### solution
@@ -114,6 +122,8 @@ else: raise AssertionError
 ```
 
 ## write-05
+### messy
+Can you make me a small cache class in python, TTLCache(capacity, ttl). get(key, now) and put(key, value, now), I pass in the time myself so I can test it, it only ever goes up. stuff expires once its ttl old counting from the last put (so exactly ttl later = gone), and get gives None if its not there or expired. reading something does NOT make it live longer but it does count as using it. when its full and I put a new key, throw out everything expired first, and if thats not enough drop whatever was used longest ago. put counts as using it too
 ### prompt
 Write a class `TTLCache(capacity, ttl)` with `get(key, now)` and `put(key, value, now)`. `now` is a number passed in by the caller and never goes backwards. An entry expires when `now - time_it_was_last_put >= ttl`. `get` returns None for a missing or expired entry. When `put` would exceed capacity, first remove all expired entries, and if it is still full, remove the least recently used one. Both `get` (when it finds a live entry) and `put` count as use, but `get` does not extend the expiry time.
 ### solution
@@ -151,6 +161,8 @@ assert c.get("a", 7) == 2 and c.get("a", 8) is None
 ```
 
 ## write-06
+### messy
+build_order(deps) please. deps is a dict like {"app": ["lib","db"], "lib": ["core"]} meaning app needs lib and db first. i want a list with everything in an order that works. db and core dont have their own entry there, that just means they need nothing, but they still have to be in the list. sometimes the same thing is listed twice by accident. whenever theres more than one that could go next pick the alphabetically first one so its the same every time. ValueError if its circular (or something needs itself)
 ### prompt
 Write `build_order(deps)`. `deps` maps each package name to a list of packages it needs. A package that only appears inside a list has no needs of its own. Return a list with every package after the ones it needs. When several packages could come next, always take the alphabetically smallest. Raise ValueError if there is a cycle.
 ### solution
@@ -184,6 +196,8 @@ for bad in ({"a": ["b"], "b": ["a"]}, {"a": ["a"]}):
 ```
 
 ## write-07
+### messy
+Need merge_settings(base, override) for config dicts, nested. override wins, but if both sides are dicts for the same key go inside and merge those the same way. lists just get replaced dont append. None in override means delete that key (also in the nested ones), and if the key wasnt there anyway just ignore it. return a new dict, and it cant share anything with the two inputs, last time someone edited the result and it changed our defaults
 ### prompt
 Write `merge_settings(base, override)` for nested dictionaries. Return a new dictionary. When both sides have a dictionary under the same key, merge them the same way. Otherwise the override wins. If the override value is None, remove the key. Lists are replaced, not joined. Neither input may be changed, and changing the result later must not change the inputs.
 ### solution
@@ -213,6 +227,8 @@ r = merge_settings({"k": [1]}, {}); r["k"].append(2)
 ```
 
 ## write-08
+### messy
+i get this deeply nested json and want it flat for a spreadsheet. flatten(data): {"a": {"b": [10, {"c": 1}]}} should become {"a.b[0]": 10, "a.b[1].c": 1}. so dots for dicts and [n] for lists, lists inside lists too like a[0][1]. if theres an empty dict or empty list somewhere inside keep it as the value so we dont lose the column. top level is always a dict, {} just gives {}
 ### prompt
 Write `flatten(data)` that turns nested dictionaries and lists into one flat dictionary. Dictionary keys are joined with dots and list positions are written in square brackets, so `{"a": {"b": [10, {"c": 1}]}}` gives `{"a.b[0]": 10, "a.b[1].c": 1}`. An empty dictionary or empty list inside the data is kept as a value. The top level is always a dictionary, and flattening `{}` gives `{}`.
 ### solution
@@ -238,6 +254,8 @@ assert flatten({"x": None, "y": "text"}) == {"x": None, "y": "text"}
 ```
 
 ## write-09
+### messy
+People are hammering our api. write RateLimiter(limit, window) with allow(user, now) that returns True or False. each user gets max `limit` requests in the last `window` seconds. now is seconds and never goes backwards. ones I refused shouldnt count against them. and if a request was exactly window seconds ago it doesnt count anymore. limit could be 0 = nobody gets in
 ### prompt
 Write a class `RateLimiter(limit, window)` with a method `allow(user, now)`. It returns True if the user has had fewer than `limit` allowed requests in the last `window` seconds, and False otherwise. A request made exactly `window` seconds ago no longer counts. Refused requests do not count towards the limit. Users are independent, and `now` never goes backwards.
 ### solution
@@ -261,6 +279,8 @@ z = RateLimiter(0, 5); assert z.allow("a", 1) is False
 ```
 
 ## write-10
+### messy
+we promise delivery in X working days so i need add_business_days(start, days, holidays) in python. start is a datetime.date, holidays is a list of dates (or a set idk). skip sat, sun and the holidays. dont count the start day itself. days can be negative to go backwards. if days is 0 just give me back the same date even if its a sunday
 ### prompt
 Write `add_business_days(start, days, holidays)`. `start` is a `datetime.date`, `days` is an integer that may be negative or zero, and `holidays` is a collection of dates. Move that many working days forward or back. Saturdays, Sundays and holidays are not working days. If `days` is 0, return `start` unchanged, even if it is a weekend. The start date itself is never counted.
 ### solution
@@ -287,6 +307,8 @@ assert f(D(2026, 1, 1), 10, [D(2026, 1, 3)]) == D(2026, 1, 15)
 ```
 
 ## write-11
+### messy
+write wrap(text, width) which returns list of lines. NO textwrap, its for a course. split on any whitespace, fill up each line as much as possible with single spaces between. the tricky part is long words: if word is longer than width it starts on new line and you chop it in pieces of width, and then what is left at the end can have the next words after it on same line. example width 3 "hi abcdefgh ok" -> hi, abc, def, gh, ok. empty text gives empty list
 ### prompt
 Write `wrap(text, width)` returning a list of lines, without using the textwrap module. Words are separated by any whitespace. Put as many words on each line as fit in `width` characters, with one space between them. A word longer than `width` starts on a new line and is cut into pieces of exactly `width` characters. Its last piece can be shorter, and following words may share that line. Text with no words gives an empty list.
 ### solution
@@ -312,6 +334,8 @@ assert wrap("abcdef g", 3) == ["abc", "def", "g"]
 ```
 
 ## write-12
+### messy
+trying to see what changed between two configs (nested dicts). diff_config(old, new) should give {"added": {...}, "removed": {...}, "changed": {...}} always with all three. keys are paths with dots like "db.port". added and removed have the value, changed has a tuple (old, new). only go deeper if its a dict on BOTH sides, so if a whole section got added just list it once with the whole dict as value. also important, 1 vs True and 1 vs 1.0 should show up as changed, python thinks those are equal and it bit us
 ### prompt
 Write `diff_config(old, new)` for nested dictionaries. Return a dictionary with keys "added", "removed" and "changed". "added" and "removed" map dotted paths to values, and "changed" maps dotted paths to `(old_value, new_value)`. Only go inside a value when it is a dictionary on both sides. If a whole dictionary is added or removed, report it once at its own path. Values of different types, such as 1 and True or 1 and 1.0, count as changed.
 ### solution
@@ -345,6 +369,8 @@ assert diff_config({"a": [1, 2]}, {"a": [1, 2]})["changed"] == {}
 ```
 
 ## write-13
+### messy
+Need a function expand_pages(text) for a print dialog, user types stuff like 1-3, 7, 9-10 and I want back the sorted page numbers, no duplicates. ppl put spaces everywhere (also around the dash) so allow that. if its garbage throw ValueError, so nothing typed, 1,,2, 3-1, page 0, letters, 1-, 1-2-3, "1 2", things like that
 ### prompt
 Write `expand_pages(text)` that turns a page selection such as "1-3, 7, 9-10" into a sorted list of page numbers without repeats. Spaces around numbers, dashes and commas are allowed. Pages start at 1. Raise ValueError for an empty selection, an empty item such as "1,,2", a range that goes backwards, page 0, or anything that is not a number or a range.
 ### solution
@@ -372,6 +398,8 @@ for bad in ("", " ", "1,,2", "3-1", "0", "0-2", "a", "1-", "-3", "1-2-3", "1.5",
 ```
 
 ## write-14
+### messy
+want to log lists of ids without them being huge. summarise_ids(ids) -> string. e.g. [1,2,3,5,6,9] -> "1..3,5,6,9". so 3 or more in a row become first..last, just two in a row stay separate. no spaces. input can be unsorted, have duplicates and negative numbers. empty list -> empty string
 ### prompt
 Write `summarise_ids(ids)` that turns a list of integers into a compact string. Sort them and drop repeats. Write a run of three or more consecutive numbers as "first..last" and list shorter runs one by one. Separate items with a comma and no space. Numbers may be negative. An empty list gives an empty string. For example, [1, 2, 3, 5, 6, 9] gives "1..3,5,6,9".
 ### solution
@@ -394,6 +422,8 @@ assert f([10, 11]) == "10,11"
 ```
 
 ## write-15
+### messy
+I need calculate(expression) that works out strings like "(2+3)*4" but our security person said absolutely no eval/exec and no ast module either. + - * / and brackets, decimals, spaces, normal precedence and left to right. minus in front of things has to work, -(2+1)*2, 2*-3, even 2--3 which is 5 (plus sign in front is fine too). always return a float. ValueError when its nonsense like "2+" or "2 3" or "(1" or empty, and just let 1/0 be the usual ZeroDivisionError
 ### prompt
 Write `calculate(expression)` without using eval, exec or the ast module. Support numbers with optional decimals, + - * /, brackets, spaces, and a minus or plus sign in front of a number or bracket, including repeated ones such as "2--3". Multiplication and division come before addition and subtraction, and equal ones go left to right. Return a float. Raise ValueError for anything malformed, and let division by zero raise ZeroDivisionError.
 ### solution
@@ -447,6 +477,8 @@ else: raise AssertionError
 ```
 
 ## write-16
+### messy
+how do i match file paths against patterns like in gitignore but simpler? function matches(pattern, path) returns bool, cant use fnmatch/glob/pathlib bc they do slashes differently. ? = any one char but not /, * = anything incl nothing but not /, ** = anything including /. all other characters are just themselves, also . and [ and +. has to match the whole path, case matters. so *.py matches app.py but not src/app.py, **.py matches both
 ### prompt
 Write `matches(pattern, path)` for file paths, without using fnmatch, glob or pathlib. `?` matches one character except "/". `*` matches any number of characters, including none, except "/". `**` matches any number of characters including "/". Every other character matches only itself, including "." and "[". The whole path must match. Matching is case sensitive.
 ### solution
@@ -471,6 +503,8 @@ assert m("a+b", "a+b") and not m("a+b", "aab")
 ```
 
 ## write-17
+### messy
+Doing infinite scroll. page_of(items, limit, after=None): items are dicts with "id" (unique int, can be 0!!) and "created" (int). newest created first, if same created then the bigger id first. after = id of the last one the user already has, None for the first page. give me back (page, next_after), next_after is what I pass in next time or None when theres nothing left after this page. KeyError if after isnt in the list. dont reorder my list. empty items -> ([], None)
 ### prompt
 Write `page_of(items, limit, after=None)` for paging through records. `items` is a list of dictionaries, each with a unique integer "id" and an integer "created". Order them newest first by "created", and for ties by larger "id" first. `after` is the "id" of the last record the caller has seen, or None for the first page. Return `(page, next_after)`, where `next_after` is the "id" to pass next time, or None if there is nothing more. Raise KeyError if `after` is not in `items`.
 ### solution
@@ -503,6 +537,8 @@ else: raise AssertionError
 ```
 
 ## write-18
+### messy
+retry_delays(first, factor, longest, total) returns list of ints, how long to wait between retries. start with first, times factor every time, never more than longest (first can already be bigger than longest, then just use longest). keep going until they add up to exactly total, so cut the last one shorter if needed. like (1,2,8,20) -> [1,2,4,8,5]. all positive ints
 ### prompt
 Write `retry_delays(first, factor, longest, total)` returning a list of waiting times. The first wait is `first`, and each wait is the previous one times `factor`, but never more than `longest`. Stop when the waits add up to `total`. If the next wait would pass `total`, shorten it so the sum is exactly `total`. All inputs are positive integers. Return integers.
 ### solution
@@ -524,6 +560,8 @@ assert f(2, 1, 9, 6) == [2, 2, 2]
 ```
 
 ## write-19
+### messy
+I need parse_query(text) for the bit after the ? in a url, without urllib (micro runtime, doesn't have it). a=1&b=2&a=3 -> {"a": ["1","3"], "b": ["2"]}, so always lists, in order. split on the first = only, because values can have = in them. "flag" with no = is "". skip empties like &&. + is a space, and %XX is a byte in utf-8 so caf%C3%A9 is café, also in the names. if there's a % without two hex digits after it leave it alone (100% stays 100%)
 ### prompt
 Write `parse_query(text)` for the part of a web address after the "?", without using urllib. Pairs are separated by "&", and each pair is split at its first "=". A name with no "=" has the value "". Decode "+" as a space and "%XX" as a byte, reading the bytes as UTF-8. Return a dictionary from name to a list of values in order. Skip empty pairs. A "%" that is not followed by two hexadecimal digits stays as it is.
 ### solution
@@ -553,6 +591,8 @@ assert q("a%26b=1%2B1") == {"a&b": ["1+1"]}
 ```
 
 ## write-20
+### messy
+Simple email templates. render(template, values), so {{name}} gets replaced by values["name"] (str() it, and it might be 0 or None, still use it). {{name|friend}} uses friend if name isnt in there at all, keep the fallback text exactly incl spaces, can also be empty like {{y|}}. {{ name }} with spaces around the name is ok. names are letters numbers underscore. if its missing and no fallback -> KeyError. IMPORTANT whatever gets put in shouldnt be processed again, someone had {{ in their name lol. anything that isnt a proper placeholder like {{not ok!}} or {a} just stays
 ### prompt
 Write `render(template, values)`. Replace `{{name}}` with `str(values["name"])`. `{{name|text}}` uses `text` exactly as written when the name is missing. Names are letters, digits and underscores, and spaces around the name are ignored. Inserted text is never processed again, even if it contains braces. Raise KeyError if a name is missing and has no fallback. Anything that is not a valid placeholder stays as it is.
 ### solution
@@ -582,6 +622,8 @@ else: raise AssertionError
 ```
 
 ## write-21
+### messy
+splitting a bill, split_bill(total_cents, weights). weights are ints >= 0, eg 100 with [1,1,1] -> [34,33,33]. must add up to exactly the total. everybody gets their share rounded down, then leftover cents go one each to whoever has the biggest remainder, if tied then whoever is earlier in the list. dont use floats, some totals are crazy big and it was off. all zeros or an empty list -> ValueError
 ### prompt
 Write `split_bill(total_cents, weights)`. Divide a whole number of cents in proportion to a list of non-negative integer weights, and return a list of whole numbers that adds up to exactly `total_cents`. Start by rounding every exact share down. Give the leftover cents one each to the largest remainders, and break ties by the earlier position. Raise ValueError if the weights add up to zero. Use exact arithmetic, because totals can be very large.
 ### solution
@@ -612,6 +654,8 @@ for bad in ([], [0, 0]):
 ```
 
 ## write-22
+### messy
+for each meeting room i want to know how busy it gets. busiest(meetings) with a list of (room, start, end), gives a dict room -> (most meetings at the same time, when that first happened). if one ends at 5 and the next starts at 5 thats not overlapping. empty list = empty dict. not sorted btw
 ### prompt
 Write `busiest(meetings)`. Each meeting is `(room, start, end)` with start < end, and a meeting ending at the same moment another starts does not overlap it. For each room, find the largest number of meetings running at once and the earliest time that number is reached. Return a dictionary from room to `(count, time)`.
 ### solution
@@ -636,6 +680,8 @@ assert busiest([("A", 5, 9), ("A", 1, 3), ("A", 1, 4), ("A", 6, 8)]) == {"A": (2
 ```
 
 ## write-23
+### messy
+clean_path(path) for linux paths, no os / pathlib as i have to do it for remote machines from windows. /a//b/./c/ -> /a/b/c. a/../b -> b. if it starts with / you cant go above the root so /../a is /a. but relative ones keep the .. when theres nothing left to remove, ../../a stays and a/../../b is ../b. nothing left = "/" if it was absolute, otherwise "." (also for empty string). and "..." is a real folder name, dont touch it
 ### prompt
 Write `clean_path(path)` for Unix-style paths, without using os or pathlib. Collapse repeated slashes, remove "." parts, and let ".." remove the part before it. For a path starting with "/", ".." at the top is ignored. For any other path, a ".." that has nothing to remove is kept. Drop a trailing slash. If nothing is left, return "/" for paths that started with "/" and "." otherwise.
 ### solution
@@ -661,6 +707,8 @@ assert c("...") == "..." and c("a/...") == "a/..."
 ```
 
 ## write-24
+### messy
+histogram(values, edges) without numpy. edges like [0,2,4], sorted, at least 2. first bucket is 0<=v<2, next 2<=v<4, but the very last one also includes its top edge so 4 goes in there. return (counts, below, above), below/above are how many fell outside (inf can happen). None and nan just ignore. we have about a million values and thousands of edges so dont loop over the edges for every value
 ### prompt
 Write `histogram(values, edges)`. `edges` is an increasing list of at least two numbers. Bucket i holds values with `edges[i] <= value < edges[i+1]`, except that the last bucket also includes its upper edge. Return `(counts, below, above)`, where below and above count the values outside the edges. Skip None and NaN completely. It must be fast for a million values and thousands of edges.
 ### solution
@@ -688,6 +736,8 @@ r = h([i % 5000 for i in range(400000)], list(range(5001))); assert sum(r[0]) ==
 ```
 
 ## write-25
+### messy
+we install services in waves. install_batches(needs), needs = {"web": ["api","db"], "api": ["db"], "db": []}, every service is a key. return list of lists, each wave sorted alphabetically, everything as early as possible but after what it depends on -> [["db"],["api"],["web"]]. if theres a loop raise ValueError and put in the message only the ones that cant be installed (in the loop or waiting on it), alphabetical, like "a, b, c". dont mention the ones that would be fine
 ### prompt
 Write `install_batches(needs)`. `needs` maps every service to a list of services it depends on, and every service appears as a key. Return a list of batches, where each batch is an alphabetically sorted list. Each service goes in the earliest batch possible, with everything it depends on in earlier batches. If some services can never be installed because of a cycle, raise ValueError whose message contains the names of exactly those services that are in a cycle or depend on one, in alphabetical order, separated by ", ".
 ### solution
@@ -712,6 +762,8 @@ else: raise AssertionError
 ```
 
 ## write-26
+### messy
+Text buffer class with undo for a little editor. Editor(), starts empty. insert(position, text), delete(start, end), text() gives the text, undo() and redo() one step, return True if it did something else False. typing something new after undo kills the redo like in any editor. but if a change doesnt actually change the text (insert "" or delete(2,2)) act like it never happened, no undo step and redo stays. bad positions (negative, past the end, start > end) -> IndexError and nothing changes
 ### prompt
 Write a class `Editor` holding text, starting empty. `insert(position, text)` and `delete(start, end)` change it, `text()` returns it, and `undo()` and `redo()` step back and forward one change. They return True if they did something and False if there was nothing to do. A new change clears anything that could be redone. Changes that leave the text the same, such as inserting "", are not recorded and do not clear redo. Raise IndexError, changing nothing, if a position is negative or past the end, or if start > end.
 ### solution
@@ -749,6 +801,8 @@ assert e.text() == "xhello"
 ```
 
 ## write-27
+### messy
+read_config(text), little ini style files but configparser is too strict/weird for us so please by hand. [section] and key = value, returns dict of dicts. blank lines ignored, and lines starting with # or ; (maybe spaces before). trim everything. split at first = only bc passwords. "a = 1 # kept" keeps the comment, thats fine. same section twice = continue it, same key twice = last one. keys at the top before any section go under "" but only have "" in the result if there are some. empty sections should still be there. any other line, or one with no key like "= 5", ValueError with the line number in it (first line is 1)
 ### prompt
 Write `read_config(text)` without using configparser. Lines look like `[section]` or `key = value`. Ignore blank lines and lines whose first visible character is "#" or ";". Trim spaces around section names, keys and values. Split at the first "=". Keys before any section go under the section "". If a section appears again, continue it. If a key repeats in a section, the last one wins. Return a dictionary of dictionaries that includes empty sections, but include "" only if it has keys. Raise ValueError with the line number, counting from 1, in the message for any other line, including one with an empty key.
 ### solution
@@ -777,6 +831,8 @@ for bad, n in (("a=1\nnope", "2"), ("\n\n= 5", "3"), ("[open", "1")):
 ```
 
 ## write-28
+### messy
+Smooth a sensor signal: rolling_median(values, size) gives list of the median of each window of size neighbours, in order. even size -> average of the middle two. fewer values than size -> []. size under 1 -> ValueError. its 100k values with size 1000 and my version that sorts every window takes forever, needs to be a few secs max
 ### prompt
 Write `rolling_median(values, size)` returning a list with the median of every group of `size` neighbouring values, in order. For an even size, the median is the average of the two middle values. If there are fewer values than `size`, return an empty list. Raise ValueError if `size` is less than 1. It must handle 100,000 values with a size of 1,000 in a few seconds.
 ### solution
@@ -805,6 +861,8 @@ t = time.time(); r = f(x, 1000); assert len(r) == 99001 and time.time() - t < 6
 ```
 
 ## write-29
+### messy
+got api errors that point to a field with strings like /a/b/0 and i need the value. lookup(data, pointer) on dicts and lists. "" is the whole thing. always starts with / otherwise ValueError. "/" on its own means the key "" (empty string). ~1 in a part means / and ~0 means ~ (so ~01 is ~1, careful with the order). for lists its the index, only plain digits, so no -1 and no 01. if it doesnt exist KeyError, also if you try to go into a number or something
 ### prompt
 Write `lookup(data, pointer)` for JSON Pointers. "" returns the whole data. Otherwise the pointer must start with "/", and each part between slashes goes one level deeper. In a part, "~1" means "/" and "~0" means "~", so "~01" means "~1". For a list, the part must be a position written without a sign or extra leading zeros. Raise KeyError if the place does not exist, and ValueError if a non-empty pointer does not start with "/".
 ### solution
@@ -840,6 +898,8 @@ else: raise AssertionError
 ```
 
 ## write-30
+### messy
+When does my job run next? next_run(schedule, hour, minute) with schedule like cron but only minutes and hours: "*/15 9-17" , "0 9", "5,35 *". items separated by commas, each is * or a number or a range 9-17, and * or a range can have /step (steps count from the start of the range, 9-17/4 is 9,13,17). number with a step like 5/2 isnt allowed. return (hour, minute) of the next one strictly after the time I give, going to the next day if needed. if the schedule is wrong ValueError: minutes over 59, hours over 23, 5-1, /0, missing part, extra part, spaces after commas, letters
 ### prompt
 Write `next_run(schedule, hour, minute)` for a daily schedule written as "minutes hours". Each side is a comma-separated list of items, and an item is `*`, a number, a range such as "9-17", or either `*` or a range followed by a step, such as "*/15" or "9-17/2". A step starts counting from the beginning of its range, and `*` starts at 0. Return the first `(hour, minute)` strictly after the given time, wrapping to the next day if needed. Raise ValueError for a malformed schedule or numbers out of range, a backwards range, or a step of 0.
 ### solution

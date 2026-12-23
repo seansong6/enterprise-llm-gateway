@@ -28,12 +28,27 @@ def reply(text, cost=0.001):
 
 class PresetTests(unittest.TestCase):
     def test_models_never_see_the_answers(self):
-        p = Preset("tech")
+        for neat in (False, True):
+            p = Preset("tech", neat=neat)
+            for task, name, q in p.all():
+                sent = p.ask(task, q)
+                for hidden in ("solution", "tests", "key point"):
+                    if q.get(hidden):
+                        self.assertNotIn(q[hidden], sent, name)
+
+    def test_messy_prompts_keep_the_code_and_the_tested_errors(self):
+        p, neat = Preset("tech"), Preset("tech", neat=True)
         for task, name, q in p.all():
-            sent = p.ask(task, q)
-            for hidden in ("solution", "tests", "key point"):
-                if q.get(hidden):
-                    self.assertNotIn(q[hidden], sent, name)
+            said = p.said(q)
+            self.assertNotIn("```", said, name)
+            self.assertNotIn("[code]", said, name)
+            self.assertNotEqual(said, neat.said(q), name)
+            if "broken" in q:
+                self.assertIn(q["broken"], said, name)
+            for error in set(re.findall(r"except (\w+Error)", q.get("tests", ""))):
+                self.assertIn(error, said, name)
+            if task == "write":  # the person must have given the name the tests call
+                self.assertIn(re.search(r"(?:def|class) (\w+)", q["solution"][q["solution"].rfind("\nclass ") + 1 if "class " in q["solution"] else 0:]).group(1), said, name)
 
     def test_split_is_stable_and_separate(self):
         p = Preset("tech")
