@@ -1064,7 +1064,7 @@
   },
   "software": {
    "name": "Software team",
-   "about": "Coding work only. The first preset that was tested.",
+   "about": "The worked example: coding work only.",
    "ready": true,
    "shares": {
     "write": 1,

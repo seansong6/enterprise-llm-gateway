@@ -127,7 +127,7 @@ button.tag { min-height: 36px; } button.tag:hover { border-color: var(--c); }
 .toast button { border: 0; border-radius: 999px; background: rgba(255,255,255,.16); color: #fff; padding: 6px 14px; min-height: 36px; }
 
 /* what if */
-.presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 32px; }
+.presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 32px; }
 .presets button { text-align: left; background: #fff; border: 1px solid var(--hair); border-radius: 14px; padding: 14px 16px; } .presets button:hover:enabled { border-color: var(--ink2); }
 .presets [aria-pressed=true] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); } .presets button:disabled { background: var(--bg-soft); color: var(--muted); cursor: default; }
 .presets b { display: block; font-size: 17px; } .presets small { display: block; font-size: 13px; line-height: 1.45; color: var(--ink2); margin-top: 2px; } .presets em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--crit-ink); }

@@ -378,7 +378,7 @@ function drawAdvice(body) {
 async function openWhatIf() {
   if (!exam) {
     try { exam = await call('/api/exam'); } catch (e) { return problem(e); }
-    allowed = [...exam.models]; against = exam.baseline; team = exam.presets.find(p => p.ready).id;
+    allowed = [...exam.models]; against = exam.baseline; team = exam.presets.find(p => p.ready).id;  // the worked example comes first
     $('against').replaceChildren(...exam.models.map(m => el('option', {value: m, textContent: nameOf(m)})));
     $('exam-about').textContent = 'A demonstration, not a ranking of models. These scores are real, even in demo mode. They come from 20 saved exam prompts for each task, so nothing is sent and it\'s free. Code was graded by running it, and exact answers by checking them. Explanations were graded by an AI judge that no person has checked. These are the prompts used for choosing, so a real decision still needs the check on unseen ones. A real company should use its own prompts and the strongest judge it can.';
   }
