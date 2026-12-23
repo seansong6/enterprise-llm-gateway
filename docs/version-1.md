@@ -28,7 +28,7 @@ The likely range for the quality difference against GPT-5 is -0.7 to +2.5 points
 
 ## How it was tested
 
-The data is [LLMRouterBench](https://huggingface.co/datasets/NPULH/LLMRouterBench), which recorded how each model answered each question. Strategies are replayed against those records, so testing one needs no new model answers. The 8,381 questions come from LiveCodeBench (code), MMLU-Pro (knowledge) and SimpleQA (factual).
+The data is [LLMRouterBench](https://huggingface.co/datasets/NPULH/LLMRouterBench) (Li et al., 2026, [arXiv:2601.07206](https://arxiv.org/abs/2601.07206)), which recorded how each model answered each question. Strategies are replayed against those records, so testing one needs no new model answers. The 8,381 questions come from LiveCodeBench (code), MMLU-Pro (knowledge) and SimpleQA (factual).
 
 - **Practice (4,980):** write the labeller's instructions and choose routes.
 - **Tuning (1,746):** adjust the routes.

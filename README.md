@@ -1,24 +1,25 @@
 # LLM Gateway
 
-**Which AI models should a team use, and is it worth routing between them?** Give this tool your tasks, the models you allow, and a budget or a quality level. It tells you what to use, based on an exam every model took.
+A tool for choosing which language models a team should use, and for testing whether routing between them is worth it. It compares strategies on quality and cost, using saved exam results.
 
-**[Try it in your browser](https://seansong6.github.io/enterprise-llm-gateway/)**, or read [how I got here](https://seansong6.github.io/enterprise-llm-gateway/#design).
+**[Comparison tool](https://seansong6.github.io/enterprise-llm-gateway/)** · **[Report](https://seansong6.github.io/enterprise-llm-gateway/#report)** · **[Exam questions and labelling](docs/exam.md)**
 
-![The What if page: a software team that can't use DeepSeek, with a $5 budget](docs/whatif.jpg)
+![The comparison tool, set to a software team](docs/whatif.jpg)
 
-## What it found
+## Results
 
-The same software team gets a different answer when its limits change:
+**Study 1, public benchmark.** On 1,655 held-out questions from LLMRouterBench [1], a router matched GPT-5's average quality at 23% lower cost. Free keyword labels also passed. Details are in [version 1](docs/version-1.md).
 
-| Situation | Recommendation | Exam score | Cost per 1,000 prompts |
+**Study 2, team exam.** Score and cost per 1,000 prompts. "Routed" is the cheapest plan within 2 points of GPT-5.
+
+| Team | GPT-5 only | Routed | Gemma 4 only |
 |---|---|---|---|
-| Everything allowed | DeepSeek V4.1 Flash for everything. No routing. | 99% | $0.17 |
-| Can't use DeepSeek | Route: Gemma 4 writes, GPT-5 debugs and explains | 94% | $10.97 |
-| Can't use DeepSeek, $5 budget | Route: Gemma 4 writes and debugs, GPT-5 explains | 92% | $2.33 |
-| Can't use DeepSeek, within 5 points of GPT-5 | Gemma 4 for everything | 91% | $0.16 |
-| *Always GPT-5, to compare* | | 96% | $23.35 |
+| Software team | 95.8%, $23.35 | 94.2%, $10.97 | 91.2%, $0.16 |
+| Tech company | 96.8%, $19.33 | 95.1%, $1.71 | 93.4%, $0.13 |
+| Business team | 97.5%, $7.80 | 97.5%, $5.95 | 92.5%, $0.14 |
+| Engineering firm | 98.6%, $9.96 | 97.1%, $1.33 | 93.6%, $0.14 |
 
-I started out building a router. The exam then showed that one cheap, new model matched GPT-5 for all four teams, for under 1% of the cost, so none of them needs one unless something rules that model out.
+DeepSeek V4.1 Flash was also tested, and matched GPT-5 for under 1% of the cost. It is left out of the tool because some companies restrict DeepSeek models. Where it is allowed, none of these teams would need a router. See [007](docs/adr/007-leave-deepseek-out.md).
 
 ## Run it yourself
 
@@ -28,34 +29,33 @@ You need Python 3.10 or newer. There is nothing to install, and no key is needed
 python -m app.server --demo
 ```
 
-Open http://localhost:8765. The **What if** scores are real, saved from the exam. This version also has **Try it**, which routes a prompt as you type, and **Rules**. Only the chat answers are made up in demo mode.
+Open http://localhost:8765. The scores are real, saved from the exam. The local version also has **Try it**, which routes a prompt as you type, and **Rules**. Chat answers are made up in demo mode.
 
 ## How it works
 
 1. **Tasks** are a shared library: write, debug and explain code, engineering calculations, tables, and company documents. Each has 30 prompts, written the way people really type.
 2. **Presets** pick tasks for a kind of team, and say how common each one is.
-3. **Every model answers every prompt once.** Code is run against hidden tests in a sandbox. Calculations, tables and documents have one right answer. Explanations are marked by a judge model that isn't told who wrote them.
+3. **Every model answers every prompt once.** Code is run against hidden tests in a sandbox. Calculations, tables and documents have one right answer. Explanations are marked by an AI judge, Gemini Helium, because they have no single right wording. It isn't told who wrote them.
 4. **Strategies are compared** on those saved answers: one model for everything, or a route for each task, with labelling mistakes and labelling costs included.
-5. **The winner is checked** on prompts that weren't used to choose it.
+5. **The winner is checked** on prompts that weren't used to choose it. So far this has been done with DeepSeek included, not for the three-model plans above.
 
 Set a budget and it finds the best quality that fits. Set how much quality you'd give up and it finds the cheapest option that stays inside. [How it decides](docs/adr/005-model-exam.md), and [how budget and quality work](docs/adr/006-task-library-and-quality.md).
 
-## What I learned
+## Method notes
 
-- **Test the test.** A 37-cent pilot showed that my own length limit was cutting one model off. Several "wrong" answers later turned out to be unclear questions of mine, so I fixed them for every model and [wrote down each change](docs/adr/005-model-exam.md#first-run-the-tech-preset).
-- **Neat prompts hide problems.** Free keyword rules labelled 85 of my 90 tidy coding prompts correctly, and 12 of 90 once I rewrote them the way people type.
-- **Tidier instructions can be worse.** A cleaner version of the labelling instructions cut correct code labels from 97% to 28%. A test caught it.
-- **A small baseline can nearly win.** In [version 1](docs/version-1.md), which matched GPT-5 for 23% less on 1,655 hidden benchmark questions, free keywords passed too.
+- A 37-cent pilot showed that the length limit was cutting one model off. Several "wrong" answers came from unclear questions, which were fixed for every model and [recorded](docs/adr/005-model-exam.md#first-run-the-tech-preset).
+- Keyword rules labelled 85 of 90 tidy coding prompts correctly, and 12 of 90 once the prompts were reworded the way people type.
+- A tidier version of the labelling instructions cut correct code labels from 97% to 28%, so it was not used.
 
-## Limits
+## Limitations
 
 - This is a demonstration, not a ranking of models. With 20 prompts per task for choosing and 10 for checking, only big differences show.
-- The calculation, table and document prompts were too easy to separate the best models. DeepSeek Flash got every one of them right.
+- The calculation, table and document prompts were too easy to separate the best models. DeepSeek V4.1 Flash got every one of them right.
 - Teams share tasks, so some unseen prompts were checked more than once. Each reuse makes them a weaker check.
 - The prompts, tests and answer keys were written by an AI. I reviewed some of them, and no person has checked the judge's marks.
 - It isn't a production gateway. It has no login, and its privacy check is a simple pattern match.
 
-**For a real company:** use your own prompts, with permission and private details removed, and the strongest judge you can, ideally from a different maker than the models being tested. Check that judge against people.
+**For a real company:** compare against a stronger current model than GPT-5, such as GPT-6.3 Astra. Use your own prompts, with permission and private details removed, and the strongest judge you can, ideally from a different maker than the models being tested. Check that judge against people.
 
 ## Add your own
 
@@ -88,4 +88,10 @@ Paid steps need an OpenRouter key in `.env`, show their cost first, and stop at 
 
 I built this with Claude Code, which wrote most of the code, prompts and tests. I set the direction and made the decisions: what to test, when to stop, and the change from a router to an evaluator.
 
-Version 1 uses scores from [LLMRouterBench](https://huggingface.co/datasets/NPULH/LLMRouterBench), whose datasets keep their own licences. The messy wording is based on reading prompts in [WildBench](https://huggingface.co/datasets/allenai/WildBench).
+## References
+
+1. Li, H., Zhang, Y., Guo, Z., et al. (2026). LLMRouterBench: A Massive Benchmark and Unified Framework for LLM Routing. *Findings of ACL 2026*. [arXiv:2601.07206](https://arxiv.org/abs/2601.07206). Study 1 uses its [recorded scores](https://huggingface.co/datasets/NPULH/LLMRouterBench), whose datasets keep their own licences.
+2. Jain, N., et al. (2024). LiveCodeBench. [arXiv:2403.07974](https://arxiv.org/abs/2403.07974)
+3. Wang, Y., et al. (2024). MMLU-Pro. [arXiv:2406.01574](https://arxiv.org/abs/2406.01574)
+4. Wei, J., et al. (2024). Measuring short-form factuality in large language models (SimpleQA). [arXiv:2411.04368](https://arxiv.org/abs/2411.04368)
+5. Lin, B. Y., et al. (2024). WildBench. [arXiv:2406.04770](https://arxiv.org/abs/2406.04770). The exam's informal wording is based on reading its [prompts](https://huggingface.co/datasets/allenai/WildBench).

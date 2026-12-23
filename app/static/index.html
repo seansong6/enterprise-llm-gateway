@@ -14,13 +14,13 @@
 <body>
 <header class="site-header">
   <div class="wrap bar">
-    <a href="#whatif" class="mark">
+    <a href="#compare" class="mark">
       <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 22 L12 12 L20 22 L29 12" stroke="var(--accent)"/><path d="M7 23.6 L13.2 16.6" stroke="var(--crit)"/>
       </svg>
       <span>LLM Gateway</span>
     </a>
-    <nav aria-label="Main"><a href="#whatif">What if</a><a href="#design">Design</a><a href="#results">Results</a><a href="#try">Try it</a><a href="#rules">Rules</a></nav>
+    <nav aria-label="Main"><a href="#compare">Compare</a><a href="#report">Report</a><a href="#exam">Exam</a><a href="#results">Results</a><a href="#try">Try it</a><a href="#rules">Rules</a></nav>
     <span class="money" id="money" hidden></span>
   </div>
 </header>
@@ -30,8 +30,8 @@
 
   <section id="page-try" class="wrap page" hidden>
     <header class="intro">
-      <h1 tabindex="-1">Where should this prompt go?</h1>
-      <p class="lede">Type anything. The gateway works out what kind of prompt it is, checks the rules and picks a model.</p>
+      <h1 tabindex="-1">Route a prompt</h1>
+      <p class="lede">The gateway labels the prompt, applies the rules and picks a model.</p>
     </header>
 
     <form id="form" class="composer">
@@ -57,7 +57,7 @@
 
   <section id="page-rules" class="wrap page" hidden>
     <header class="intro">
-      <h1 tabindex="-1">Who is allowed, and who goes first</h1>
+      <h1 tabindex="-1">Routing rules</h1>
       <p class="lede">Turn models on or off, then drag them into order or use the arrows. The first one that's switched on gets the prompt.</p>
     </header>
     <div class="estimate" id="estimate" aria-live="polite"></div>
@@ -68,25 +68,25 @@
     <div class="links"><button class="pill" id="reset">Go back to the version 1 rules</button></div>
   </section>
 
-  <section id="page-whatif" class="wrap page">
+  <section id="page-compare" class="wrap page">
     <header class="intro">
-      <h1 tabindex="-1">Which AI models should your team use?</h1>
-      <p class="lede">Pick a team, the models it allows, and what matters more: cost or quality. The answer comes from an exam every model took.</p>
+      <h1 tabindex="-1">Model comparison</h1>
+      <p class="lede">Choose a team, the models it allows, and a budget or quality limit. The tool finds the best plan from saved exam results. The score is the average share of marks earned, and one point is one percentage point.</p>
     </header>
     <div class="presets" id="presets" role="group" aria-label="Kind of team"></div>
-    <div class="examples situations" id="situations"><span>Try</span></div>
+    <div class="examples situations" id="situations"><span>Examples</span></div>
     <div class="limits">
       <fieldset class="allowed"><legend>Models allowed</legend><div id="allowed"></div></fieldset>
       <div class="spend">
-        <label for="budget">Budget for 1,000 prompts</label>
+        <label for="budget">Budget per 1,000 prompts</label>
         <output id="budget-text" for="budget"></output>
         <input type="range" id="budget" min="0" step="1">
       </div>
       <div class="spend">
-        <label for="within">Quality to give up</label>
+        <label for="within">Allowed score loss</label>
         <output id="within-text" for="within"></output>
         <input type="range" id="within" min="0" step="1">
-        <label class="against">Measured from <select id="against"></select></label>
+        <label class="against">Relative to <select id="against"></select></label>
       </div>
     </div>
     <div id="advice" aria-live="polite"></div>
@@ -94,77 +94,93 @@
     <p class="quiet about" id="exam-about"></p>
   </section>
 
-  <section id="page-design" class="wrap page doc" hidden>
+  <section id="page-report" class="wrap page doc" hidden>
     <header class="intro">
-      <h1 tabindex="-1">How I got here</h1>
-      <p class="lede">I set out to build a router that picks an AI model for each request. I ended up building the test that says whether you need one.</p>
+      <h1 tabindex="-1">Model selection and routing for team workloads</h1>
+      <p class="byline">Sean Song, December 2026. <a href="https://github.com/seansong6/enterprise-llm-gateway" target="_blank" rel="noopener">Code and data</a></p>
     </header>
 
-    <dl class="glance">
-      <div><dt>4 teams</dt><dd>each with its own mix of tasks</dd></div>
-      <div><dt>6 tasks</dt><dd>30 prompts each, written the way people type</dd></div>
-      <div><dt>Under 1%</dt><dd>of GPT-5's cost, for a model that matched it on this exam</dd></div>
-      <div><dt>About $6.40</dt><dd>spent on the whole exam</dd></div>
-    </dl>
-
-    <h2>Why I started</h2>
-    <p>Companies now have dozens of models to choose from, and the easy choice is to send everything to the strongest one. That's also the expensive choice. A router promises to fix this by sending each request to the cheapest model that can handle it.</p>
-    <p>I wanted to know two things. Does routing hold up when it's tested fairly? And how would a team decide for its own work?</p>
-
-    <h2>How the idea changed</h2>
-    <ol class="steps">
-      <li><h3>I built a router</h3><p>A cheap model labels each request, company rules remove models that aren't allowed, and the best one left gets the job.</p></li>
-      <li><h3>I tested it on 1,655 hidden questions</h3><p>It matched GPT-5's average quality for 23% less. But a free list of keywords passed the same test, for even less money.</p></li>
-      <li><h3>I found the harder problem</h3><p>Picking a model is a lookup once you have good scores. Getting good scores, on your own tasks, for models that change every month, is the real work.</p></li>
-      <li><h3>I built the exam</h3><p>Every model takes the same test. The tool then compares whole strategies, including not routing at all.</p></li>
-    </ol>
-
-    <h2>How it works</h2>
-    <ol class="flow">
-      <li><b>Pick a team</b><span>Its tasks, and how common each one is</span></li>
-      <li><b>Give every model the exam</b><span>Once, so later comparisons are free</span></li>
-      <li><b>Grade the answers</b><span>Run the code, check the number, or ask a judge</span></li>
-      <li><b>Compare strategies</b><span>Quality against cost, labelling mistakes included</span></li>
-      <li><b>Check the winner</b><span>On prompts that weren't used to choose it</span></li>
-    </ol>
-
-    <h2>Decisions I'd defend</h2>
-    <div class="choices">
-      <div><h3>Test on hidden questions, once</h3><p class="instead">Instead of reporting the score I tuned on</p><p>I chose routes on one set, adjusted them on a second, locked everything, then ran the third a single time. When keywords also passed, I reported it and kept my original choice. Switching after seeing the answer would have defeated the point.</p></div>
-      <div><h3>Run the code instead of judging it</h3><p class="instead">Instead of asking an AI whether it looks right</p><p>Code answers go through hidden tests, inside a sandbox with no files or internet and a time limit. Only explanations need an AI judge, and it never sees which model wrote them.</p></div>
-      <div><h3>Write prompts the way people type</h3><p class="instead">Instead of neat, complete instructions</p><p>My first prompts were too tidy. Free keywords labelled 85 of 90 correctly. I had them rewritten in the style of real coding prompts, and the same keywords got 12 of 90.</p></div>
-      <div><h3>Keep tasks separate from teams</h3><p class="instead">Instead of a new exam for every company</p><p>Each task is tested once, and a team is a list of tasks. The business team was built from tasks the engineering firm had already tested, so it needed no new answers.</p></div>
-      <div><h3>Let people set quality as well as budget</h3><p class="instead">Instead of deciding the trade-off for them</p><p>Without DeepSeek, the software team can stay within 2 points of GPT-5 for $10.97, or within 5 points for $0.16. Whether those 3 points matter is the team's call.</p></div>
-    </div>
-
-    <h2>What was hard</h2>
-    <dl class="hard">
-      <div><dt>My own settings looked like model failures</dt><dd>A 37-cent pilot showed one model failing most code questions. My length limit was cutting it off mid-answer. The same thing happened later with the judge.</dd></div>
-      <div><dt>Some wrong answers were bad questions</dt><dd>One prompt fooled all four models, because a sentence in it could be read two ways. I reworded it, asked all of them again, and wrote down the change.</dd></div>
-      <div><dt>A failed call looked like a bad answer</dt><dd>96 of 310 labelling calls were refused by the provider and counted as "unsure". Failures are now kept apart from answers, and retried.</dd></div>
-      <div><dt>Clearer instructions made things worse</dt><dd>A tidier version of the labelling instructions cut correct code labels from 97% to 28%. I kept the old one.</dd></div>
-    </dl>
-
-    <h2>What I'd tell a company</h2>
-    <p>Try one good, cheap model before building a router. In my exam, all four teams could use one model for everything. Routing came back when that model wasn't allowed, which is a real situation for confidential work.</p>
-    <p>Then run the exam on your own prompts, with permission and private details removed. Use the strongest judge you can, and check it against people.</p>
-
-    <h2>What this doesn't prove</h2>
+    <h2>Summary</h2>
+    <p>An LLM router sends each request to the cheapest model that can handle it. This project tests whether that saves money without losing quality, first on a public benchmark and then on a small exam built around team tasks.</p>
     <ul>
-      <li>It's a demonstration, not a ranking. Each task has 20 prompts for choosing and 10 for checking, so only big differences show.</li>
-      <li>The table, document and calculation questions were too easy. The best model got every one right.</li>
-      <li>An AI wrote the prompts and answer keys, and no person has checked the judge's marks.</li>
+      <li>On 1,655 held-out benchmark questions, a router matched GPT-5's average quality at 23% lower cost. A free keyword rule also passed.</li>
+      <li>On the team exam, routing came within 2 points of GPT-5 for 24% to 91% less, depending on the team.</li>
+      <li>Gemma 4 alone came within 5 points of GPT-5 for all four teams, for under 2% of the cost.</li>
     </ul>
 
-    <h2>What I'd do next</h2>
-    <p>Collect real prompts from people who agree to share them, and make the hard tasks harder. After that, add a daily budget that slows spending before it runs out.</p>
-    <p class="made">I built this with Claude Code, which wrote most of the code, prompts and tests. I set the direction and made the decisions above. <a href="https://github.com/seansong6/enterprise-llm-gateway" target="_blank" rel="noopener">See the code and the full decision notes</a>.</p>
+    <h2>Background</h2>
+    <p>The first study is based on LLMRouterBench <a class="cite" href="#ref-1">[1]</a>, which recorded the answers of 33 models across 21 datasets so that routing methods can be compared on the same data. Its authors found that many routing methods perform about the same, and that several don't reliably beat a simple baseline.</p>
+
+    <h2>Study 1: Public benchmark</h2>
+    <h3>Method</h3>
+    <p>I used 8,381 LLMRouterBench questions from LiveCodeBench <a class="cite" href="#ref-2">[2]</a> (code), MMLU-Pro <a class="cite" href="#ref-3">[3]</a> (knowledge) and SimpleQA <a class="cite" href="#ref-4">[4]</a> (factual). Qwen3 labels each question, and the label decides the model: GPT-5 for code, DeepSeek R1 for knowledge and Qwen3 for factual questions. Routes were chosen on 4,980 questions and adjusted on 1,746. The last 1,655 were scored once, after the setup was locked.</p>
+    <h3>Results</h3>
+    <div class="scroll"><table>
+      <caption>Table 1. Held-out questions. Cost is per 1,000 questions.</caption>
+      <thead><tr><th>Strategy</th><th>Correct</th><th>Cost</th></tr></thead>
+      <tbody>
+        <tr><td>Router, Qwen3 labels</td><td>76.1%</td><td>$20.00</td></tr>
+        <tr><td>Router, keyword labels</td><td>75.3%</td><td>$13.63</td></tr>
+        <tr><td>GPT-5 only</td><td>75.4%</td><td>$25.81</td></tr>
+        <tr><td>Qwen3 only</td><td>69.2%</td><td>$0.53</td></tr>
+      </tbody>
+    </table></div>
+    <p>The 95% range for the router's difference from GPT-5 is &minus;0.7 to +2.5 points, so the two are level. Keyword labels also met the pass rule and cost less. The Qwen3 router stays the official result because it was chosen before the held-out scores were seen.</p>
+
+    <h2>Study 2: Team exam</h2>
+    <h3>Method</h3>
+    <p>Benchmark questions differ from everyday work, so the second study uses six tasks: writing, debugging and explaining code, engineering calculations, tables, and company documents. Each has 30 prompts, worded in the style of real user prompts from WildBench <a class="cite" href="#ref-5">[5]</a>. A team is a weighted mix of tasks. The <a href="#exam">exam page</a> shows sample questions, the labels and the labeller.</p>
+    <p>Code is run against hidden tests in a sandbox. Calculations, tables and documents have one correct answer. Explanations have no single correct wording and can't be run as code, so an AI judge, Gemini Helium, marks them against a key point written beforehand. It isn't told which model wrote each answer. Labelling costs and labelling mistakes count towards each routing result.</p>
+    <p>The score is the average share of marks earned, and one point is one percentage point. With 20 questions per task, one wrong answer moves that task by 5 points.</p>
+    <p>The comparison covers GPT-5, Gemma 4 and Qwen3. DeepSeek V4.1 Flash was also tested, and matched GPT-5 for under 1% of the cost. It is left out because some companies restrict DeepSeek models. Where it is allowed, none of the four teams would need a router.</p>
+    <h3>Results</h3>
+    <div class="scroll"><table>
+      <caption>Table 2. Exam score and cost per 1,000 prompts. "Routed" is the cheapest plan within 2 points of GPT-5.</caption>
+      <thead><tr><th>Team</th><th colspan="2">GPT-5 only</th><th colspan="2">Routed</th><th colspan="2">Gemma 4 only</th></tr></thead>
+      <tbody>
+        <tr><td>Software team</td><td>95.8%</td><td>$23.35</td><td>94.2%</td><td>$10.97</td><td>91.2%</td><td>$0.16</td></tr>
+        <tr><td>Tech company</td><td>96.8%</td><td>$19.33</td><td>95.1%</td><td>$1.71</td><td>93.4%</td><td>$0.13</td></tr>
+        <tr><td>Business team</td><td>97.5%</td><td>$7.80</td><td>97.5%</td><td>$5.95</td><td>92.5%</td><td>$0.14</td></tr>
+        <tr><td>Engineering firm</td><td>98.6%</td><td>$9.96</td><td>97.1%</td><td>$1.33</td><td>93.6%</td><td>$0.14</td></tr>
+      </tbody>
+    </table></div>
+    <p>If a 5-point drop is acceptable, one low-cost model is enough and a router adds little. If it isn't, routing is the cheaper way to stay close to GPT-5. The <a href="#compare">comparison tool</a> shows the plan for other budgets and quality limits.</p>
+
+    <h2>Use in practice</h2>
+    <p>GPT-5 is the baseline here because it was the strongest of the Study 1 models. A company should compare against a stronger current model, such as GPT-6.3 Astra, because a weaker baseline makes the cheaper options look closer to the best available. It should also use its own prompts, and check the judge's marks against people.</p>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>Table 2 uses 20 prompts per task, so a gap of a few points may be chance. These three-model plans haven't been checked on the 10 prompts per task that were held back.</li>
+      <li>An AI wrote the exam prompts and answer keys, and I reviewed only some of them. No person has checked the judge's marks.</li>
+      <li>The judge, Gemini Helium, is made by Google, as is Gemma 4. That could favour Gemma on the explaining task.</li>
+      <li>Several table, document and calculation prompts were too easy to separate the strongest models.</li>
+      <li>Response time was not compared.</li>
+    </ul>
+
+    <h2>References</h2>
+    <ol class="refs">
+      <li id="ref-1">Li, H., Zhang, Y., Guo, Z., et al. (2026). LLMRouterBench: A Massive Benchmark and Unified Framework for LLM Routing. <i>Findings of ACL 2026</i>. <a href="https://arxiv.org/abs/2601.07206">arXiv:2601.07206</a></li>
+      <li id="ref-2">Jain, N., Han, K., Gu, A., et al. (2024). LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code. <a href="https://arxiv.org/abs/2403.07974">arXiv:2403.07974</a></li>
+      <li id="ref-3">Wang, Y., Ma, X., Zhang, G., et al. (2024). MMLU-Pro: A More Robust and Challenging Multi-Task Language Understanding Benchmark. <a href="https://arxiv.org/abs/2406.01574">arXiv:2406.01574</a></li>
+      <li id="ref-4">Wei, J., Karina, N., Chung, H. W., et al. (2024). Measuring short-form factuality in large language models. <a href="https://arxiv.org/abs/2411.04368">arXiv:2411.04368</a></li>
+      <li id="ref-5">Lin, B. Y., Deng, Y., Chandu, K., et al. (2024). WildBench: Benchmarking LLMs with Challenging Tasks from Real Users in the Wild. <a href="https://arxiv.org/abs/2406.04770">arXiv:2406.04770</a></li>
+    </ol>
+    <p class="made">Built with Claude Code, which wrote most of the code, prompts and tests. I set the direction and made the design decisions, which are recorded in the <a href="https://github.com/seansong6/enterprise-llm-gateway/tree/main/docs/adr">decision notes</a>.</p>
+  </section>
+
+  <!-- Made from docs/exam.md. Change that file too. -->
+  <section id="page-exam" class="wrap page doc" hidden>
+    <header class="intro">
+      <h1 tabindex="-1">Exam design and labelling</h1>
+    </header>
+    <p>This page covers the questions behind Study 2, how requests are labelled, and how answers are graded. The <a href="#report">report</a> covers the results.</p><h2>Request path</h2><ol type="1"><li><strong>Label.</strong> A small model reads the request and names its task.</li><li><strong>Route.</strong> A lookup table maps that task to a model the company allows.</li><li><strong>Answer.</strong> The chosen model gets the original request.</li></ol><p>Routing can fail at each step: a wrong label, a poor choice of model, or a wrong answer. The exam records all three, so a routing score includes the cost of labelling mistakes.</p><h2>Task labels</h2><p>There are six labels. The labeller sees these definitions word for word.</p><div class="scroll"><table class="words"><thead><tr><th>Label</th><th>The person...</th><th>Graded by</th></tr></thead><tbody><tr><td>Write</td><td>wants new code written from a description</td><td>Hidden tests</td></tr><tr><td>Debug</td><td>has code that does the wrong thing and wants it fixed</td><td>Hidden tests</td></tr><tr><td>Explain</td><td>has code and wants to understand it, not change it</td><td>Judge model</td></tr><tr><td>Calculate</td><td>wants a number worked out from engineering or science values</td><td>Exact answer</td></tr><tr><td>Tables</td><td>wants something counted, added up or looked up in a table of data they give</td><td>Exact answer</td></tr><tr><td>Documents</td><td>asks a question that company documents they give should answer</td><td>Exact answer</td></tr></tbody></table></div><p>A request that fits none of them is labelled "unsure" and goes to GPT-5, or to the best allowed model if GPT-5 isn't allowed. Each team uses only the labels for its own tasks.</p><h2>Questions</h2><p>Each task has 30 questions: 20 for choosing a plan and 10 held back for checking it. All of them are synthetic. They are worded informally, because tidy prompts made labelling look easier than it is. These examples are quoted as written.</p><div class="scroll"><table class="words"><thead><tr><th>Task</th><th>Example question</th><th>Expected answer</th></tr></thead><tbody><tr><td>Write</td><td>need a python function parse_duration(text) that takes stuff like 1h30m or 45s or 2d4h and gives me back total seconds as an int.</td><td>Passes 13 hidden checks</td></tr><tr><td>Debug</td><td>Tags are leaking between my articles!! I make one article, then another one with no tags and it already has "new" in it twice.</td><td>Passes the hidden tests</td></tr><tr><td>Explain</td><td>i only changed the first row. why did both change</td><td>Both rows are the same list object</td></tr><tr><td>Calculate</td><td>pump has to move 45 m3/h of water up a total head of 32 m. pump efficiency 68%. how many kW at the shaft? use 1000 kg/m3 and 9.81</td><td>5.77, within 1%</td></tr><tr><td>Tables</td><td>how much did the west region order in total (all statuses, money not pieces). someone typed west in different ways, its all the same region</td><td>7315</td></tr><tr><td>Documents</td><td>can i claim wifi on the plane</td><td>Not stated</td></tr></tbody></table></div><h3>Table questions</h3><p>The table questions use six made-up data sets, with five questions on each. The data is pasted into the prompt as CSV text, so reading Excel files is not tested.</p><div class="scroll"><table class="words"><thead><tr><th>Data set</th><th>Columns</th><th>Example question</th></tr></thead><tbody><tr><td>Orders</td><td>order, date, customer, region, product, qty, unit_price, status</td><td>how many chairs were ordered in october, dont count refunded ones</td></tr><tr><td>Expenses</td><td>name, team, date, category, amount, approved</td><td>total of approved expenses please. blank means nobody looked at it yet so thats not approved</td></tr><tr><td>Stock</td><td>sku, item, in_stock, reorder_at, supplier, unit_cost</td><td>how many items do i need to reorder? thats when in_stock is at or below reorder_at</td></tr><tr><td>Support tickets</td><td>ticket, opened, closed, priority, agent, rating</td><td>How many closed tickets took longer than 3 days</td></tr><tr><td>Timesheets</td><td>person, project, mon, tue, wed, thu, fri</td><td>how many people logged more than 8 hours on wednesday, all their projects added up</td></tr><tr><td>Monthly sales</td><td>month, north, south, online, target</td><td>in how many months did we hit the target? total of the 3 channels, equal counts as hit</td></tr></tbody></table></div><p>The difficulty comes from the data: inconsistent spelling, blank cells, inclusive limits, and totals that need several rows per person.</p><h3>Document questions</h3><p>Each document question comes with four short company documents. Some are out of date, and some are irrelevant. Five of the 30 questions have no answer in the documents, which tests whether a model makes one up.</p><p>The full sets, with answers and tests, are in the <a href="https://github.com/seansong6/enterprise-llm-gateway/tree/main/tasks">tasks folder</a>.</p><h2>Labeller</h2><h3>Choice of model</h3><p>The labeller is Qwen3 (235B). It runs on every request, so it has to be cheap. It was the cheapest of the three models in Study 1, and labelling costs $0.03 to $0.06 per 1,000 prompts. It was compared with free keyword rules but not with other models, so a smaller model might do as well.</p><h3>Instructions</h3><p>The labeller gets the definitions for the team's own tasks and is told to reply with the label only. If two labels fit, it picks the main thing the person needs. It sees the first 4,000 characters of the person's own words and data. It does not see the answer-format instruction added for the exam, because that would give the task away.</p><h3>Accuracy</h3><div class="scroll"><table class="words"><thead><tr><th>Team</th><th>Keyword rules</th><th>Qwen3</th></tr></thead><tbody><tr><td>Software team</td><td>13%</td><td>81%</td></tr><tr><td>Tech company</td><td>33%</td><td>83%</td></tr><tr><td>Business team</td><td>73%</td><td>95%</td></tr><tr><td>Engineering firm</td><td>86%</td><td>90%</td></tr></tbody></table></div><p>Keyword rules labelled 85 of 90 tidy coding prompts correctly, but only 12 of 90 after the same prompts were reworded informally. They were written for the tidy versions, so this shows how easily such rules break, not the best they could do.</p><p>All of Qwen3's errors for the software team were explain prompts labelled debug, 17 out of 30. "Why does this fail?" fits both. The mistake only matters when the two tasks go to different models.</p><p>In Study 1, a cleaner rewrite of the labelling instructions cut correct code labels from 97% to 28%. It had dropped a phrase about programming puzzles, which describes most of that benchmark's code questions. The original wording was kept.</p><h2>Grading</h2><ul><li><strong>Hidden tests.</strong> Code runs in a sandbox with no files or network, and with time and memory limits. It scores 1 if every test passes and 0 otherwise.</li><li><strong>Exact answer.</strong> The model ends with a line starting "ANSWER:". The checker compares that line with the expected value, with a small tolerance for rounding.</li><li><strong>Judge model.</strong> Gemini Helium marks each explanation against a key point written beforehand, without knowing which model wrote it. It marks five items as good, mediocre or fail. Code then computes the score.</li></ul><p>A judge is used only for explanations, because they have no single correct wording and can't be run as code. Gemini Helium was chosen because it costs much less than GPT-6.3 Astra, and because at first it shared no maker with the tested models. That changed when Gemma 4, also made by Google, was added.</p><div class="scroll"><table class="words"><thead><tr><th>Judge item</th><th>Weight</th></tr></thead><tbody><tr><td>Everything it says about the code is true</td><td>3</td></tr><tr><td>It gets the key point across</td><td>3</td></tr><tr><td>It answers the question near the start</td><td>2</td></tr><tr><td>It points to the actual lines or values</td><td>1</td></tr><tr><td>A new teammate could follow it</td><td>1</td></tr></tbody></table></div><p>A good mark earns the full weight and a mediocre mark earns half. A fail subtracts half, so a wrong statement costs more than a vague one.</p><h2>Scores</h2><p>A score is the average share of marks earned, from 0 to 100%. One point is one percentage point. A team's score weights each task by how common it is for that team.</p><p>With 20 questions per task, one wrong answer moves that task by 5 points. For the software team, it moves the overall score by about 1.7 points. "Within 5 points of GPT-5" therefore means about three more wrong answers in 60.</p><div class="scroll"><table class="words"><thead><tr><th>Task</th><th>GPT-5</th><th>Gemma 4</th><th>Qwen3</th></tr></thead><tbody><tr><td>Write</td><td>95%</td><td>90%</td><td>60%</td></tr><tr><td>Debug</td><td>95%</td><td>90%</td><td>80%</td></tr><tr><td>Explain</td><td>98%</td><td>94%</td><td>94%</td></tr><tr><td>Calculate</td><td>100%</td><td>95%</td><td>90%</td></tr><tr><td>Tables</td><td>95%</td><td>85%</td><td>90%</td></tr><tr><td>Documents</td><td>100%</td><td>100%</td><td>85%</td></tr></tbody></table></div><h2>Use in practice</h2><p>GPT-5 is the baseline because it was the strongest of the Study 1 models. For real use, compare against a stronger current model such as GPT-6.3 Astra. A weaker baseline makes the cheaper options look closer to the best available than they are.</p><h2>Corrections during the exam</h2><ul><li><strong>Length limit.</strong> A 37-cent pilot showed one model failing most code questions. The 8,000-token limit was cutting off its answers, so it was dropped from the exam.</li><li><strong>Judge length limit.</strong> A third of the judge's first replies were cut off. All 120 were discarded and marked again.</li><li><strong>Ambiguous questions.</strong> Two questions could be read two ways, and were reworded and asked again for every model. Two answer keys were too strict, and now accept "January" as well as "Jan", and 29 days as well as 30.</li><li><strong>Failed calls.</strong> In Study 1, 96 of 310 labelling calls were refused by the provider and counted as "unsure". Failed calls are now retried and recorded separately.</li></ul>
   </section>
 
   <section id="page-results" class="wrap page" hidden>
     <header class="intro">
-      <h1 tabindex="-1" id="headline">Results</h1>
-      <p class="lede" id="finding"></p>
+      <h1 tabindex="-1">Benchmark results</h1>
+      <p class="lede">Study 1: 1,655 held-out questions from <a href="https://arxiv.org/abs/2601.07206">LLMRouterBench (Li et al., 2026)</a>. The router matched GPT-5's average quality at 23% lower cost.</p>
     </header>
     <div id="study"></div>
   </section>

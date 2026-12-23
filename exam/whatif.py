@@ -11,6 +11,8 @@ from .strategies import Table, advise, strategies
 
 BUDGETS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, None]  # dollars per 1,000 prompts, as offered in the app. None: no limit
 DROPS = [0, 1, 2, 3, 4, 5, 7, 10, 15, None]  # points of quality to give up
+# Tested, but not offered in the app: some companies restrict DeepSeek models. Its scores stay in the saved table. See docs/adr/007.
+LEFT_OUT = ("deepseek-v4.1-flash",)
 SAVED = Path(__file__).resolve().parents[1] / "docs" / "results-exam" / "table.json"
 
 
@@ -48,8 +50,12 @@ class Saved:
         return self.names[task], []
 
 
-def load(path=SAVED):
-    return json.loads(Path(path).read_text())
+def load(path=SAVED, everything=False):
+    """The saved table, without the models in LEFT_OUT unless everything is asked for."""
+    data = json.loads(Path(path).read_text())
+    if not everything:
+        data["scores"] = {m: s for m, s in data["scores"].items() if m not in LEFT_OUT}
+    return data
 
 
 def number(value, name, low, high):

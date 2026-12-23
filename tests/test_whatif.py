@@ -10,10 +10,13 @@ class WhatIfTests(unittest.TestCase):
     """Uses the real saved exam scores."""
     @classmethod
     def setUpClass(cls):
-        cls.data = whatif.load()
+        cls.data = whatif.load(everything=True)
 
     def ask(self, *models, budget=None, within=None, against=None):
         return whatif.what_if(self.data, "software", list(models), budget, within, against)
+
+    def test_the_app_leaves_flash_out_but_the_saved_table_keeps_it(self):
+        self.assertEqual(set(self.data["scores"]) - set(whatif.load()["scores"]), {FLASH})
 
     def test_flash_alone_wins_when_everything_is_allowed(self):
         r = self.ask(*self.data["scores"])
