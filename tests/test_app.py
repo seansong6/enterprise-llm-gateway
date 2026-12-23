@@ -69,12 +69,10 @@ class AppTests(unittest.TestCase):
                     good | {"routes": good["routes"] | {"code": [1, 2, 3]}}, good | {"enabled": [["gpt-5"]]}):
             with self.assertRaises(ValueError): check_rules(bad)
 
-    def test_what_if_sends_nothing(self):
-        everything = self.app.exam()
-        self.assertIn("software", [p["id"] for p in everything["presets"] if p["ready"]])
-        self.assertIsNotNone(self.app.what_if({"preset": "software", "models": ["gpt-5"], "within": 5})["recommended"])
-        for data in ({}, {"preset": "software", "models": ["gpt-5"], "budget": -1}, {"preset": "software", "models": "gpt-5"}, {"preset": "software", "models": ["gpt-5"], "within": "5"}):
-            with self.assertRaises(ValueError): self.app.what_if(data)
+    def test_planner_data_sends_nothing(self):
+        bench = self.app.benchmark()
+        self.assertIn("Software team", [t["name"] for t in bench["teams"]])
+        self.assertNotIn("Every task", [t["name"] for t in bench["teams"]])
         self.assertEqual(self.sent, [])
 
     def test_bad_input_is_refused(self):

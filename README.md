@@ -1,16 +1,16 @@
 # LLM Gateway
 
-A tool for choosing which language models a team should use, and for testing whether routing between them is worth it. It compares strategies on quality and cost, using saved exam results.
+A tool for choosing which language models a team should use, and for testing whether routing between them is worth it. Pick the kinds of work a team does, a budget and a quality limit, and the planner returns the routing plan that fits best, using saved benchmark results.
 
-**[Comparison tool](https://seansong6.github.io/enterprise-llm-gateway/)** · **[Report](https://seansong6.github.io/enterprise-llm-gateway/#report)** · **[Exam questions and labelling](docs/exam.md)**
+**[Planner](https://seansong6.github.io/enterprise-llm-gateway/)** · **[Report](https://seansong6.github.io/enterprise-llm-gateway/#report)** · **[Benchmark questions and labelling](docs/benchmark.md)**
 
-![The comparison tool, set to a software team](docs/whatif.jpg)
+![The planner, set to a software team](docs/whatif.jpg)
 
 ## Results
 
 **Study 1, public benchmark.** On 1,655 held-out questions from LLMRouterBench [1], a router matched GPT-5's average quality at 23% lower cost. Free keyword labels also passed. Details are in [version 1](docs/version-1.md).
 
-**Study 2, team exam.** Score and cost per 1,000 prompts. "Routed" is the cheapest plan within 2 points of GPT-5.
+**Study 2, team tasks.** Score and cost per 1,000 prompts. "Routed" is the cheapest plan within 2 points of GPT-5.
 
 | Team | GPT-5 only | Routed | Gemma 4 only |
 |---|---|---|---|
@@ -19,7 +19,7 @@ A tool for choosing which language models a team should use, and for testing whe
 | Business team | 97.5%, $7.80 | 97.5%, $5.95 | 92.5%, $0.14 |
 | Engineering firm | 98.6%, $9.96 | 97.1%, $1.33 | 93.6%, $0.14 |
 
-DeepSeek V4.1 Flash was also tested, and matched GPT-5 for under 1% of the cost. It is left out of the tool because some companies restrict DeepSeek models. Where it is allowed, none of these teams would need a router. See [007](docs/adr/007-leave-deepseek-out.md).
+DeepSeek V4.1 Flash was also tested, and matched GPT-5 for under 1% of the cost. It is left out of the planner because some companies restrict DeepSeek models. Where it is allowed, none of these teams would need a router. See [007](docs/adr/007-leave-deepseek-out.md).
 
 ## Run it yourself
 
@@ -29,12 +29,12 @@ You need Python 3.10 or newer. There is nothing to install, and no key is needed
 python -m app.server --demo
 ```
 
-Open http://localhost:8765. The scores are real, saved from the exam. The local version also has **Try it**, which routes a prompt as you type, and **Rules**. Chat answers are made up in demo mode.
+Open http://localhost:8765. The scores are real, saved from the benchmark. The local version also has **Try it**, which routes a prompt as you type, and **Rules**. Chat answers are made up in demo mode.
 
 ## How it works
 
 1. **Tasks** are a shared library: write, debug and explain code, engineering calculations, tables, and company documents. Each has 30 prompts, written the way people really type.
-2. **Presets** pick tasks for a kind of team, and say how common each one is.
+2. **A mix** says which tasks a team does, and how common each one is. The planner takes any mix, and `presets/` holds four example teams.
 3. **Every model answers every prompt once.** Code is run against hidden tests in a sandbox. Calculations, tables and documents have one right answer. Explanations are marked by an AI judge, Gemini Helium, because they have no single right wording. It isn't told who wrote them.
 4. **Strategies are compared** on those saved answers: one model for everything, or a route for each task, with labelling mistakes and labelling costs included.
 5. **The winner is checked** on prompts that weren't used to choose it. So far this has been done with DeepSeek included, not for the three-model plans above.
@@ -77,7 +77,7 @@ Paid steps need an OpenRouter key in `.env`, show their cost first, and stop at 
 
 | | |
 |---|---|
-| `exam/`, `tasks/`, `presets/` | The exam, its tasks and the teams |
+| `exam/`, `tasks/`, `presets/` | The task benchmark, its questions and the example teams |
 | `app/` | The app, and the build for the hosted copy |
 | `gateway/` | Labelling, rules, live calls and the spending cap |
 | `benchmark/`, `data/` | [Version 1](docs/version-1.md) and its recorded scores |
@@ -94,4 +94,4 @@ I built this with Claude Code, which wrote most of the code, prompts and tests. 
 2. Jain, N., et al. (2024). LiveCodeBench. [arXiv:2403.07974](https://arxiv.org/abs/2403.07974)
 3. Wang, Y., et al. (2024). MMLU-Pro. [arXiv:2406.01574](https://arxiv.org/abs/2406.01574)
 4. Wei, J., et al. (2024). Measuring short-form factuality in large language models (SimpleQA). [arXiv:2411.04368](https://arxiv.org/abs/2411.04368)
-5. Lin, B. Y., et al. (2024). WildBench. [arXiv:2406.04770](https://arxiv.org/abs/2406.04770). The exam's informal wording is based on reading its [prompts](https://huggingface.co/datasets/allenai/WildBench).
+5. Lin, B. Y., et al. (2024). WildBench. [arXiv:2406.04770](https://arxiv.org/abs/2406.04770). The informal wording is based on reading its [prompts](https://huggingface.co/datasets/allenai/WildBench).

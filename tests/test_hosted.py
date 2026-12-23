@@ -1,6 +1,5 @@
 import html
 import json
-import random
 import re
 import tempfile
 import unittest
@@ -12,7 +11,7 @@ from exam.preset import Preset
 
 
 class HostedTests(unittest.TestCase):
-    """The hosted page looks answers up. Each must be exactly what the live code would say."""
+    """The hosted copy has no server, so everything its pages need must be in the folder."""
     @classmethod
     def setUpClass(cls):
         folder = tempfile.TemporaryDirectory()
@@ -21,20 +20,14 @@ class HostedTests(unittest.TestCase):
         build(cls.folder)
         cls.saved, cls.data = json.loads((cls.folder / "saved.json").read_text()), whatif.load()
 
-    def look_up(self, preset, models, budget, within, against):  # the same steps as lookUp in app.js
-        exam, found = self.saved["/api/exam"], self.saved["whatif"][preset]
-        chosen = found["answers"][str(sum(2 ** i for i, m in enumerate(exam["models"]) if m in models))]
-        yard = exam["models"].index(against)
-        column = 0 if within is None else 1 + yard * (len(exam["drops"]) - 1) + exam["drops"].index(within)
-        yardstick = found["against"][yard]
-        return chosen["bodies"][chosen["index"][exam["budgets"].index(budget)][column]] | {"against": yardstick, "floor": None if within is None else yardstick["quality"] - within / 100}
-
-    def test_saved_answers_match_the_live_ones(self):
-        rng, everything = random.Random(1), list(self.data["scores"])
-        for _ in range(250):
-            ask = (rng.choice([p for p, v in self.data["presets"].items() if v["ready"]]), rng.sample(everything, rng.randint(1, len(everything))),
-                   rng.choice(whatif.BUDGETS), rng.choice(whatif.DROPS), rng.choice(everything))
-            self.assertEqual(self.look_up(*ask), json.loads(json.dumps(whatif.what_if(self.data, *ask))), ask)
+    def test_the_planner_has_what_it_needs(self):
+        self.assertTrue((self.folder / "planner.js").exists())
+        bench = self.saved["/api/benchmark"]
+        self.assertEqual(bench, json.loads(json.dumps(whatif.planner_data(self.data))))
+        self.assertNotIn("deepseek-v4.1-flash", bench["scores"])
+        self.assertTrue(any(set(s["tasks"]) == set(bench["tasks"]) for s in bench["label_sets"]))
+        for rows in bench["scores"].values():
+            self.assertTrue(all(cost is not None for _, cost in rows.values()))
 
     def test_page_has_nothing_that_needs_the_server(self):
         page = (self.folder / "index.html").read_text()
@@ -42,9 +35,9 @@ class HostedTests(unittest.TestCase):
         for gone in ('href="#try"', 'href="#rules"', '"/app.js"', "Runs on this computer only"):
             self.assertNotIn(gone, page)
 
-    def test_exam_page_quotes_real_questions_and_scores(self):
-        """docs/exam.md and the page made from it must match the exam."""
-        text = Path("docs/exam.md").read_text()
+    def test_benchmark_page_quotes_real_questions_and_scores(self):
+        """docs/benchmark.md and the page made from it must match the exam."""
+        text = Path("docs/benchmark.md").read_text()
         page = html.unescape(re.sub(r"<[^>]+>", "", (self.folder / "index.html").read_text())).replace("\u201c", '"').replace("\u201d", '"').replace("\u2019", "'")
         asked = [p["messy"] for name in ("tech", "engineering") for tasks in Preset(name).prompts.values() for p in tasks.values()]
         rows = [[c.strip() for c in line.strip("|").split("|")] for line in text.splitlines() if line.startswith("|")]

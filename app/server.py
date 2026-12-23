@@ -1,4 +1,4 @@
-"""The local app: try a prompt, change the rules, ask "what if", and see the results.
+"""The local app: try a prompt, change the rules, plan which models to use, and see the results.
 
 Usage: python -m app.server           real answers need an OpenRouter key in .env
        python -m app.server --demo    made-up answers, no key, nothing leaves this computer
@@ -20,7 +20,7 @@ from gateway.openrouter import BadKey, Budget, BudgetExceeded, read_key
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = Path(__file__).with_name("static")
-FILES = {"/": ("index.html", "text/html"), "/tokens.css": ("tokens.css", "text/css"), "/app.css": ("app.css", "text/css"),
+FILES = {"/": ("index.html", "text/html"), "/planner.js": ("planner.js", "text/javascript"), "/tokens.css": ("tokens.css", "text/css"), "/app.css": ("app.css", "text/css"),
          "/app.js": ("app.js", "text/javascript")}  # nothing else on this computer is served
 RESULTS = ROOT / "docs" / "results-v1" / "final-result.json"
 MAX_BODY = 200_000
@@ -79,15 +79,9 @@ class App:
     def results(self, _=None):
         return json.loads(RESULTS.read_text())
 
-    def exam(self, _=None):
-        data = whatif.load()
-        return {"models": list(data["scores"]), "baseline": data["settings"]["baseline"], "budgets": whatif.BUDGETS, "drops": whatif.DROPS,
-                "presets": [{"id": k, **{x: p[x] for x in ("name", "about", "ready", "shares")}} for k, p in sorted(data["presets"].items(), key=lambda kp: (kp[0] != "software", not kp[1]["ready"]))],
-                "prompts_each": {t: len(n) for t, n in data["tasks"].items()}}
-
-    def what_if(self, data):
-        """Free: looks up saved exam scores. Nothing is sent."""
-        return whatif.what_if(whatif.load(), data.get("preset"), data.get("models"), data.get("budget"), data.get("within"), data.get("against"))
+    def benchmark(self, _=None):
+        """Free: saved scores. The page's planner does the rest."""
+        return whatif.planner_data(whatif.load())
 
     def money(self):
         return {"spent": self.budget.spent, "cap": self.budget.cap}
@@ -137,8 +131,8 @@ PAGE_RULES = ("default-src 'none'; script-src 'self'; connect-src 'self'; img-sr
 
 def make_handler(app, port):
     hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
-    actions = {"/api/route": app.route, "/api/answer": app.answer, "/api/rules": app.save_rules, "/api/whatif": app.what_if}
-    pages = {"/api/state": app.state, "/api/results": app.results, "/api/exam": app.exam}
+    actions = {"/api/route": app.route, "/api/answer": app.answer, "/api/rules": app.save_rules}
+    pages = {"/api/state": app.state, "/api/results": app.results, "/api/benchmark": app.benchmark}
 
     class Handler(BaseHTTPRequestHandler):
         def reply(self, code, body, kind="application/json"):

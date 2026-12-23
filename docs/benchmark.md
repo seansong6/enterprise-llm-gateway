@@ -1,4 +1,4 @@
-# Exam design and labelling
+# Task benchmark and labelling
 
 This page covers the questions behind Study 2, how requests are labelled, and how answers are graded. The [report](https://seansong6.github.io/enterprise-llm-gateway/#report) covers the results.
 
@@ -8,7 +8,7 @@ This page covers the questions behind Study 2, how requests are labelled, and ho
 2. **Route.** A lookup table maps that task to a model the company allows.
 3. **Answer.** The chosen model gets the original request.
 
-Routing can fail at each step: a wrong label, a poor choice of model, or a wrong answer. The exam records all three, so a routing score includes the cost of labelling mistakes.
+Routing can fail at each step: a wrong label, a poor choice of model, or a wrong answer. The benchmark records all three, so a routing score includes the cost of labelling mistakes.
 
 ## Task labels
 
@@ -67,7 +67,7 @@ The labeller is Qwen3 (235B). It runs on every request, so it has to be cheap. I
 
 ### Instructions
 
-The labeller gets the definitions for the team's own tasks and is told to reply with the label only. If two labels fit, it picks the main thing the person needs. It sees the first 4,000 characters of the person's own words and data. It does not see the answer-format instruction added for the exam, because that would give the task away.
+The labeller gets the definitions for the team's own tasks and is told to reply with the label only. If two labels fit, it picks the main thing the person needs. It sees the first 4,000 characters of the person's own words and data. It does not see the answer-format instruction added for grading, because that would give the task away.
 
 ### Accuracy
 
@@ -77,6 +77,8 @@ The labeller gets the definitions for the team's own tasks and is told to reply 
 | Tech company | 33% | 83% |
 | Business team | 73% | 95% |
 | Engineering firm | 86% | 90% |
+
+Accuracy also depends on how many tasks the labeller must choose between. Given all six at once, Qwen3 labelled 81% correctly, but only 15 of 30 document questions. With just tables and documents to choose from, it labelled 95% correctly. A team should therefore give the labeller only the tasks it uses. The [planner](https://seansong6.github.io/enterprise-llm-gateway/#plan) uses the shortest tested list that covers the chosen tasks.
 
 Keyword rules labelled 85 of 90 tidy coding prompts correctly, but only 12 of 90 after the same prompts were reworded informally. They were written for the tidy versions, so this shows how easily such rules break, not the best they could do.
 
@@ -121,9 +123,9 @@ With 20 questions per task, one wrong answer moves that task by 5 points. For th
 
 GPT-5 is the baseline because it was the strongest of the Study 1 models. For real use, compare against a stronger current model such as GPT-6.3 Astra. A weaker baseline makes the cheaper options look closer to the best available than they are.
 
-## Corrections during the exam
+## Corrections during the benchmark
 
-- **Length limit.** A 37-cent pilot showed one model failing most code questions. The 8,000-token limit was cutting off its answers, so it was dropped from the exam.
+- **Length limit.** A 37-cent pilot showed one model failing most code questions. The 8,000-token limit was cutting off its answers, so it was dropped.
 - **Judge length limit.** A third of the judge's first replies were cut off. All 120 were discarded and marked again.
 - **Ambiguous questions.** Two questions could be read two ways, and were reworded and asked again for every model. Two answer keys were too strict, and now accept "January" as well as "Jan", and 29 days as well as 30.
 - **Failed calls.** In Study 1, 96 of 310 labelling calls were refused by the provider and counted as "unsure". Failed calls are now retried and recorded separately.

@@ -108,3 +108,11 @@ def what_if(data, preset, models, budget_per_1000=None, within=None, against=Non
     return {"recommended": pick and row(pick), "use": use, "sent": {m: s for m, s in sent.items() if s}, "unsure_goes_to": fallback,
             "against": {"model": against, "quality": single[against]["quality"], "cost_per_1000": single[against]["cost"] and 1000 * single[against]["cost"]},
             "floor": floor, "strategies": [row(n) for n in advice["plays"]]}
+
+
+def planner_data(data):
+    """What the page's planner needs. It works out any mix of tasks itself: see app/static/planner.js."""
+    ready = {k: p for k, p in data["presets"].items() if p["ready"]}
+    return {"baseline": data["settings"]["baseline"], "budgets": BUDGETS, "drops": DROPS, "tasks": data["tasks"], "scores": data["scores"],
+            "teams": [{"name": p["name"], "shares": p["shares"]} for k, p in ready.items() if k != "all"],
+            "label_sets": [{"tasks": list(p["shares"]), "labels": p["labels"]} for p in ready.values()]}

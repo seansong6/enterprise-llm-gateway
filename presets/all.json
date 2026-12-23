@@ -1,0 +1,12 @@
+{
+  "name": "Every task",
+  "about": "All six tasks. The planner uses its labels for any mix.",
+  "tasks": {
+    "write": 1,
+    "debug": 1,
+    "explain": 1,
+    "calculate": 1,
+    "tables": 1,
+    "documents": 1
+  }
+}

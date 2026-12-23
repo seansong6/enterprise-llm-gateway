@@ -163,7 +163,7 @@ class FrontierTests(unittest.TestCase):
 
 class LibraryTests(unittest.TestCase):
     def test_every_preset_loads(self):
-        self.assertEqual(names(), ["business", "engineering", "software", "tech"])
+        self.assertEqual(names(), ["all", "business", "engineering", "software", "tech"])
         for n in names():
             self.assertTrue(Preset(n).all())
         with self.assertRaises(ValueError):

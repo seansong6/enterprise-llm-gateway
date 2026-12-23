@@ -1,3 +1,5 @@
+import {planFor} from './planner.js';
+
 const $ = id => document.getElementById(id);
 const NAMES = {'gpt-5': 'GPT-5', 'deepseek-r1-0528': 'DeepSeek R1', 'qwen3-235b-a22b-2507': 'Qwen3', 'gemma-4-31b': 'Gemma 4'};
 const KINDS = ['code', 'knowledge', 'factual', 'advice', 'unsure'];
@@ -20,21 +22,12 @@ function el(tag, props = {}, ...kids) {
   return node;
 }
 
-// The hosted copy has no server. Every answer the What if page can give was worked out beforehand.
+// The hosted copy has no server, so what the pages read is saved in one file.
 const HOSTED = document.documentElement.dataset.hosted !== undefined;
 let saved;
-async function lookUp(path, data) {
-  saved ??= await fetch('saved.json').then(r => r.json());
-  if (path !== '/api/whatif') return saved[path];
-  const {exam, whatif} = {exam: saved['/api/exam'], whatif: saved.whatif};
-  const mask = exam.models.reduce((sum, m, i) => sum + (data.models.includes(m) ? 2 ** i : 0), 0), found = whatif[data.preset].answers[mask];
-  const yard = exam.models.indexOf(data.against), drop = exam.drops.indexOf(data.within), money = exam.budgets.indexOf(data.budget);
-  const against = whatif[data.preset].against[yard];
-  return {...found.bodies[found.index[money][data.within === null ? 0 : 1 + yard * (exam.drops.length - 1) + drop]], against, floor: data.within === null ? null : against.quality - data.within / 100};
-}
 
 async function call(path, data) {
-  if (HOSTED) return lookUp(path, data);
+  if (HOSTED) return (saved ??= await fetch('saved.json').then(r => r.json()))[path];
   const reply = await fetch(path, data && {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
   const body = await reply.json();
   if (!reply.ok) throw new Error(body.error);
@@ -299,116 +292,112 @@ async function openResults() {
   drawResults();
 }
 
-/* ---------- What if ---------- */
-let BUDGETS, DROPS;  // null in either means no limit
-let exam, team, allowed, budget = null, within = null, against, asked = 0;
+/* ---------- Planner ---------- */
+const TASKS = {write: ['Write code', 'New code from a description'], debug: ['Debug code', 'Find and fix what is wrong'], explain: ['Explain code', 'Understand code without changing it'],
+  calculate: ['Calculations', 'Engineering and science sums'], tables: ['Tables', 'Counts, totals and lookups in data'], documents: ['Documents', 'Questions about company documents']};
+const AMOUNTS = [[1, 'A little'], [2, 'Some'], [3, 'A lot']];
+let bench, mix, allowed, budget = null, within = 2, against;
+// An even split reads better as "Some" for each task than "A little". Only the proportions matter.
+const teamMix = shares => new Set(Object.values(shares)).size > 1 ? {...shares} : Object.fromEntries(Object.keys(shares).map(t => [t, 2]));
+const whole = v => `${Math.round(100 * v)}%`, per1000 = cost => `$${(1000 * cost).toFixed(2)}`, points = n => `${n} point${n === 1 ? '' : 's'}`;
 
-function situations() {
-  const all = exam.models;
-  return [['No limits', all, null, null], ['$5 budget', all, 5, null], ['Within 2 points of GPT-5', all, null, 2], ['Within 5 points of GPT-5', all, null, 5]];
-}
-const sameModels = (a, b) => a.length === b.length && a.every(m => b.includes(m));
-const points = n => `${n} point${n === 1 ? '' : 's'}`;
-
-function drawLimits(focus) {
-  $('presets').replaceChildren(...exam.presets.map(p => {
-    const b = el('button', {id: 'preset-' + p.id, disabled: !p.ready, 'aria-pressed': String(p.id === team)}, el('b', {textContent: p.name}), el('small', {textContent: p.about}), ...(p.ready ? [] : [el('em', {textContent: 'Not tested yet'})]));
-    b.onclick = () => { team = p.id; ask(b.id); };
+function drawInputs(result, focus) {
+  $('teams').replaceChildren(el('span', {textContent: 'Examples'}), ...bench.teams.map((team, i) => {
+    const same = Object.keys(TASKS).every(t => (mix[t] || 0) === (teamMix(team.shares)[t] || 0));
+    const b = el('button', {id: 'team-' + i, type: 'button', className: 'tag', textContent: team.name, 'aria-pressed': String(same)});
+    b.onclick = () => { mix = teamMix(team.shares); plan(b.id); };
     return b;
   }));
-  $('situations').replaceChildren(el('span', {textContent: 'Examples'}), ...situations().map(([name, models, money, drop], i) => {
-    const on = money === budget && drop === within && sameModels(models, allowed);
-    const b = el('button', {id: 'situation-' + i, className: 'tag', textContent: name, 'aria-pressed': String(on)});
-    b.onclick = () => { allowed = models; budget = money; within = drop; against = exam.baseline; ask(b.id); };
-    return b;
+  $('tasks').replaceChildren(...Object.entries(TASKS).map(([task, [name, about]]) => {
+    const on = mix[task] > 0, box = el('input', {type: 'checkbox', id: 'task-' + task, checked: on});
+    box.onchange = () => { mix[task] = box.checked ? 2 : 0; plan(box.id); };
+    const card = el('div', {className: 'task' + (on ? ' on' : '')}, el('label', {}, box, el('span', {}, el('b', {textContent: name}), el('small', {textContent: about}))));
+    if (on) {
+      const amount = el('select', {id: 'amount-' + task, 'aria-label': `How much of your work is ${name.toLowerCase()}`}, ...AMOUNTS.map(([v, text]) => el('option', {value: v, textContent: text, selected: v === mix[task]})));
+      amount.onchange = () => { mix[task] = Number(amount.value); plan(amount.id); };
+      card.append(el('div', {className: 'amount'}, amount, el('span', {className: 'num', textContent: result ? whole(result.share[task]) : ''})));
+    }
+    return card;
   }));
-  $('allowed').replaceChildren(...exam.models.map(m => {
+  $('allowed').replaceChildren(...Object.keys(bench.scores).map(m => {
     const box = el('input', {type: 'checkbox', id: 'allow-' + m, checked: allowed.includes(m)});
-    box.onchange = () => { allowed = exam.models.filter(x => x === m ? box.checked : allowed.includes(x)); ask(box.id); };
+    box.onchange = () => { allowed = Object.keys(bench.scores).filter(x => x === m ? box.checked : allowed.includes(x)); plan(box.id); };
     return el('label', {className: 'switch'}, box, el('i'), nameOf(m));
   }));
   const slider = (id, steps, value, text) => { $(id).max = steps.length - 1; $(id).value = steps.indexOf(value); $(id + '-text').textContent = text; $(id).setAttribute('aria-valuetext', text); };
-  slider('budget', BUDGETS, budget, budget === null ? 'No limit' : `Up to $${budget < 1 ? budget.toFixed(2) : budget}`);
-  slider('within', DROPS, within, within === null ? 'Not set' : within ? `Up to ${points(within)}` : 'None');
+  slider('budget', bench.budgets, budget, budget === null ? 'No limit' : `Up to $${budget < 1 ? budget.toFixed(2) : budget}`);
+  slider('within', bench.drops, within, within === null ? 'Any amount' : within ? `Up to ${points(within)}` : 'None');
   $('against').value = against;
   if (focus) $(focus)?.focus();
 }
 
-async function ask(focus) {
-  const mine = ++asked;
-  drawLimits(focus); problem();
-  if (!allowed.length) { drawAdvice(null); return; }
-  try { const body = await call('/api/whatif', {preset: team, models: allowed, budget, within, against}); if (mine === asked) drawAdvice(body); }
-  catch (e) { if (mine === asked) problem(e); }
+function plan(focus) {
+  const result = planFor(bench, {mix, models: allowed, budget, within, against});
+  drawInputs(result, focus); drawPlan(result);
 }
 
-const strategyName = n => n.startsWith('Always ') ? `Always ${nameOf(n.slice(7))}` : n.replace('Perfect labels + exam routes', 'Route, if every label were right').replace('Perfect pick', 'Best model for every prompt')
-  .replace('Keywords + exam routes', 'Route, sorted by keywords').replace(/^(\S+) labels \+ exam routes$/, (_, m) => `Route, sorted by ${nameOf(m)}`);
-const whole = v => `${Math.round(100 * v)}%`;
+function noPlan(heading, text) {
+  $('routing').replaceChildren(el('div', {className: 'advice none'}, el('div', {}, el('h2', {textContent: heading}), el('p', {textContent: text}))));
+  $('options').replaceChildren();
+}
 
-function drawAdvice(body) {
-  const best = body?.recommended;
-  if (!best) {
-    const real = body ? body.strategies.filter(s => s.usable && s.cost_per_1000 !== null) : [];
-    const cheapest = [...real].sort((a, b) => a.cost_per_1000 - b.cost_per_1000)[0], finest = [...real].sort((a, b) => b.quality - a.quality)[0];
-    const why = [];
-    if (body && budget !== null) why.push(`The cheapest option is ${strategyName(cheapest.name)}, at $${cheapest.cost_per_1000.toFixed(2)} for 1,000 prompts.`);
-    if (body && within !== null) why.push(`You asked for at least ${whole(body.floor)}. The best score here is ${whole(finest.quality)}, for $${finest.cost_per_1000.toFixed(2)}.`);
-    $('advice').replaceChildren(el('div', {className: 'advice none'}, el('div', {}, el('h2', {textContent: !body ? 'No models allowed' : budget !== null && within !== null ? 'No plan meets both limits' : 'No plan fits these limits'}),
-      el('p', {textContent: body ? why.join(' ') : 'Allow at least one model to see a recommendation.'}))));
-    $('options').replaceChildren(); return;
-  }
-  const single = best.name.startsWith('Always '), models = [...new Set(Object.values(body.use))];
-  const text = el('div', {}, el('h2', {textContent: single ? `${nameOf(models[0])} for every task` : 'Route by task'}));
-  if (single) text.append(el('p', {textContent: allowed.length === 1 ? "It's the only model allowed." : within !== null ? "It's the cheapest option that keeps enough quality, so routing isn't needed." : budget !== null ? "Routing isn't needed. No mix that fits the budget scores higher." : "Routing isn't needed here. Nothing else is worth the extra cost."}));
-  else {
-    text.append(el('ul', {}, ...Object.entries(body.use).map(([task, m]) => el('li', {}, el('span', {className: 'tag', 'data-kind': task, textContent: title(task)}), nameOf(m)))));
-    const sent = Object.entries(body.sent).sort((a, b) => b[1] - a[1]).map(([m, s]) => `${whole(s)} went to ${nameOf(m)}`).join(', ');
-    text.append(el('p', {textContent: `Labels aren't perfect, so in the exam ${sent}. Prompts that can't be labelled go to ${nameOf(body.unsure_goes_to)}.`}));
-  }
-  if (within !== null) {
-    const gap = Math.round(1000 * (best.quality - body.against.quality)) / 10;
-    text.append(el('p', {textContent: `That's ${Math.abs(gap) < 0.05 ? 'level with' : `${Math.abs(gap).toFixed(1)} points ${gap > 0 ? 'above' : 'below'}`} always using ${nameOf(body.against.model)}, which costs $${body.against.cost_per_1000.toFixed(2)}.`}));
-  }
-  const simple = within === null && !single && body.strategies.filter(s => s.name.startsWith('Always ') && s.cost_per_1000 !== null && s.cost_per_1000 < best.cost_per_1000 / 2 && best.quality - s.quality < 0.035).sort((a, b) => a.cost_per_1000 - b.cost_per_1000)[0];
-  if (simple) text.append(el('p', {}, `${strategyName(simple.name)} scores ${whole(simple.quality)} for $${simple.cost_per_1000.toFixed(2)}. This exam is too small to show that the gap is real.`));
-  $('advice').replaceChildren(el('div', {className: 'advice'}, text, el('div', {className: 'figures num'},
-    el('div', {}, el('b', {textContent: whole(best.quality)}), el('span', {textContent: 'exam score'})), el('div', {}, el('b', {textContent: `$${best.cost_per_1000.toFixed(2)}`}), el('span', {textContent: 'for 1,000 prompts'})))));
+function drawPlan(result) {
+  $('about').hidden = !result;
+  if (!result) return allowed.length ? noPlan('Pick some work first', 'Choose at least one kind of task to get a plan.') : noPlan('No models allowed', 'Allow at least one model to get a plan.');
+  const {best, yard, cheapest, finest} = result;
+  if (!best) return noPlan(budget !== null && within !== null ? 'No plan meets both limits' : 'No plan fits these limits',
+    [budget !== null && `The cheapest option costs ${per1000(cheapest.cost)} per 1,000 requests.`, result.floor !== null && `Your quality limit needs a score of ${(100 * result.floor).toFixed(1)}%. The highest-scoring option gets ${(100 * finest.quality).toFixed(1)}% and costs ${per1000(finest.cost)}.`].filter(Boolean).join(' '));
 
-  const rows = body.strategies.filter(s => s.cost_per_1000 !== null).sort((a, b) => b.usable - a.usable || b.quality - a.quality || a.cost_per_1000 - b.cost_per_1000);
-  const most = Math.max(...rows.map(s => s.cost_per_1000));
+  const routed = best.kind === 'route', table = el('table', {}, el('thead', {}, el('tr', {}, ...['Task', 'Send to', 'Task score', 'Cost per 1,000'].map(h => el('th', {textContent: h, scope: 'col'})))),
+    el('tbody', {}, ...Object.entries(best.plan).map(([t, m]) => el('tr', {}, el('td', {textContent: TASKS[t][0]}), el('td', {}, el('b', {textContent: nameOf(m)})), el('td', {textContent: whole(result.score(t, m))}), el('td', {textContent: per1000(result.price(t, m))})))));
+  const gap = 100 * (best.quality - yard.quality), saving = 1 - best.cost / yard.cost;
+  const size = Math.abs(gap) < 0.05 ? 'the same score' : `${Math.abs(gap).toFixed(1)} points ${gap > 0 ? 'higher' : 'lower'}`;
+  const money = Math.abs(saving) < 0.005 ? 'the same cost' : saving > 0 ? `${saving > 0.99 ? 'over 99' : Math.round(100 * saving)}% cheaper` : `${per1000(best.cost - yard.cost)} dearer per 1,000 requests`;
+  const how = !routed ? 'No labelling step is needed, because everything goes to one model.'
+    : `${best.by ? `${nameOf(best.by)} reads each request and labels its task` : 'Keyword rules label each request for free'}. Anything unclear goes to ${nameOf(result.unsure)}. The totals include labelling costs and mistakes.`;
+  const copy = el('button', {type: 'button', className: 'pill', textContent: 'Copy plan as JSON'});
+  copy.onclick = async () => {
+    const text = JSON.stringify(routed ? {labeller: best.by || 'keywords', routes: best.plan, unsure: result.unsure} : {model: best.model}, null, 2);
+    try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; } catch { copy.textContent = "Couldn't copy"; }
+    setTimeout(() => copy.textContent = 'Copy plan as JSON', 1500);
+  };
+  const self = !routed && best.model === against;
+  $('routing').replaceChildren(el('div', {className: 'advice'}, el('div', {}, el('h2', {textContent: routed ? 'Route by task' : `Use ${nameOf(best.model)} for everything`}), el('div', {className: 'scroll'}, table), el('p', {textContent: how}), copy),
+    el('div', {className: 'figures num'}, el('div', {}, el('b', {textContent: `${(100 * best.quality).toFixed(1)}%`}), el('span', {textContent: 'overall score'})), el('div', {}, el('b', {textContent: per1000(best.cost)}), el('span', {textContent: 'per 1,000 requests'})),
+      ...(self ? [] : [el('p', {textContent: `Against ${nameOf(against)} only: ${size}, ${money}.`})]))));
+
+  const rows = [...new Set([best, result.route, ...result.singles])].filter(Boolean).sort((a, b) => b.quality - a.quality || a.cost - b.cost), most = Math.max(...rows.map(o => o.cost));
   const track = (share, label) => { const fill = el('i'); fill.style.width = `calc((100% - 70px) * ${share})`; return el('div', {className: 'track'}, fill, label); };
-  $('options').replaceChildren(el('h2', {textContent: 'All strategies'}), el('div', {className: 'heads'}, el('span'), el('span', {textContent: 'Exam score'}), el('span', {textContent: 'Cost for 1,000 prompts'})),
-    ...rows.map(s => {
-      const limits = [budget !== null && s.cost_per_1000 > budget + 1e-6 && 'Over the budget', body.floor !== null && s.quality < body.floor - 1e-9 && 'Below your score limit'].filter(Boolean).join('. ');
-      return el('div', {className: 'option' + (s.name === best.name ? ' picked' : '')}, el('span', {}, el('b', {textContent: strategyName(s.name)}),
-        el('small', {textContent: s.name === best.name ? 'Recommended' : !s.usable ? "For comparison, can't be built" : limits})), track(s.quality, whole(s.quality)), track(s.cost_per_1000 / most, `$${s.cost_per_1000.toFixed(2)}`));
+  $('options').replaceChildren(el('h2', {textContent: 'Compared with'}), el('div', {className: 'heads'}, el('span'), el('span', {textContent: 'Overall score'}), el('span', {textContent: 'Cost per 1,000 requests'})),
+    ...rows.map(o => {
+      const why = o === best ? 'Best fit' : [budget !== null && 1000 * o.cost > budget + 1e-9 && 'Over the budget', result.floor !== null && o.quality < result.floor - 1e-9 && 'Below your quality limit'].filter(Boolean).join('. ');
+      return el('div', {className: 'option' + (o === best ? ' picked' : '')}, el('span', {}, el('b', {textContent: o.kind === 'single' ? `${nameOf(o.model)} only` : 'Route by task'}), el('small', {textContent: why})),
+        track(o.quality, `${(100 * o.quality).toFixed(1)}%`), track(o.cost / most, per1000(o.cost)));
     }));
 }
 
-async function openWhatIf() {
-  if (!exam) {
-    try { exam = await call('/api/exam'); } catch (e) { return problem(e); }
-    BUDGETS = exam.budgets; DROPS = exam.drops; allowed = [...exam.models]; against = exam.baseline; team = exam.presets.find(p => p.ready).id;  // the worked example comes first
-    $('against').replaceChildren(...exam.models.map(m => el('option', {value: m, textContent: nameOf(m)})));
-    $('exam-about').replaceChildren('Scores come from 20 saved prompts per task, so one wrong answer moves a task by 5 points and small gaps may be chance. Explanations were marked by an AI judge, Gemini Helium. ', el('a', {href: '#report', textContent: 'Method and limitations'}), ', ', el('a', {href: '#exam', textContent: 'sample questions'}), '.');
+async function openPlanner() {
+  if (!bench) {
+    try { bench = await call('/api/benchmark'); } catch (e) { return problem(e); }
+    allowed = Object.keys(bench.scores); against = bench.baseline; mix = teamMix(bench.teams.find(t => t.name === 'Software team').shares);
+    $('against').replaceChildren(...allowed.map(m => el('option', {value: m, textContent: nameOf(m)})));
   }
-  ask();
+  plan();
 }
-$('budget').oninput = () => { budget = BUDGETS[$('budget').value]; ask(); };
-$('within').oninput = () => { within = DROPS[$('within').value]; ask(); };
-$('against').onchange = () => { against = $('against').value; ask(); };
+$('budget').oninput = () => { budget = bench.budgets[$('budget').value]; plan(); };
+$('within').oninput = () => { within = bench.drops[$('within').value]; plan(); };
+$('against').onchange = () => { against = $('against').value; plan(); };
 
 /* ---------- Pages ---------- */
-const PAGES = HOSTED ? ['compare', 'report', 'exam', 'results'] : ['compare', 'report', 'exam', 'results', 'try', 'rules'];  // the first is the landing page
+const PAGES = HOSTED ? ['plan', 'report', 'benchmark', 'results'] : ['plan', 'report', 'benchmark', 'results', 'try', 'rules'];  // the first is the landing page
 function open(first) {
   const hash = location.hash.slice(1), cited = /^ref-\d+$/.test(hash);
-  const page = cited || hash === 'design' ? 'report' : PAGES.includes(hash) ? hash : 'compare';  // #design is the report's old address
+  const page = cited || hash === 'design' ? 'report' : hash === 'exam' ? 'benchmark' : PAGES.includes(hash) ? hash : 'plan';  // #design and #exam are old addresses
   for (const p of PAGES) $('page-' + p).hidden = p !== page;
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   problem(); $('toast').hidden = true;
   if (page === 'results') openResults();
-  if (page === 'compare') openWhatIf();
+  if (page === 'plan') openPlanner();
   if (page === 'try') { grow(); drawWires(false); }
   if (cited) $(hash).scrollIntoView({block: 'center'});
   else if (!first) { scrollTo(0, 0); $('page-' + page).querySelector('h1').focus({preventScroll: true}); }
