@@ -95,7 +95,7 @@ python -m app.server --demo     # made-up answers, no key needed
 python -m app.server            # real answers, using the key in .env
 ```
 
-Then open http://localhost:8765. **Try it** shows the label, which models are allowed, which one is picked and why. **Rules** turns models on or off and changes the order for each label. It runs on your computer only. Prompts and answers are not saved, but rule changes are, in `results/ask/rules.json`. They don't change the version 1 routes, and the command line ignores them.
+Then open http://localhost:8765. **Try it** shows the label, which models are allowed, which one is picked and why, updating as you type. **Rules** turns models on or off, sets the order for each label and estimates the effect. **Results** lets you compare the version 1 strategies. It runs on your computer only; the page's one outside request is for its font. Prompts and answers are not saved, but rule changes are, in `results/ask/rules.json`. They don't change the version 1 routes, and the command line ignores them.
 
 ## Where things are
 
