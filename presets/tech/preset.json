@@ -8,7 +8,7 @@
     "qwen3-235b-a22b-2507": {"api_name": "qwen/qwen3-235b-a22b-2507", "length_setting": "max_tokens", "max_price_in": 0.15, "max_price_out": 0.9, "maker": "qwen", "runs_at": "outside provider"},
     "deepseek-v4.1-flash": {"api_name": "deepseek/deepseek-v4.1-flash-1214", "length_setting": "max_tokens", "max_price_in": 0.05, "max_price_out": 0.5, "maker": "deepseek", "runs_at": "outside provider"}
   },
-  "judge": {"name": "gpt-6.3-astra", "api_name": "openai/gpt-6.3-astra", "length_setting": "max_tokens", "max_price_in": 8.0, "max_price_out": 40.0, "maker": "openai", "max_output_tokens": 3000},
+  "judge": {"name": "gemini-helium", "api_name": "google/gemini-helium", "length_setting": "max_tokens", "max_price_in": 1.5, "max_price_out": 7.5, "maker": "google", "max_output_tokens": 3000},
   "max_output_tokens": 8000,
   "timeout_seconds": 300,
   "spending_cap": 12.0,

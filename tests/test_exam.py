@@ -136,7 +136,7 @@ class WholeExamTests(unittest.TestCase):
         model, text = body["model"], body["messages"][0]["content"]
         self.sent.append(model)
         p = self.preset()
-        if "astra" in model:
+        if model == p.settings["judge"]["api_name"]:
             mark = "fail" if "WRONG" in text else "good"
             return reply(json.dumps({i: {"evidence": "x", "mark": mark} for i in p.tasks["explain"]["checklist"]}), 0.01)
         task, q = next((t, q) for t, _, q in p.all() if p.ask(t, q) == text)
@@ -158,6 +158,7 @@ class WholeExamTests(unittest.TestCase):
 
     def test_new_model_joins_without_code_changes(self):
         flash = {}
+        self.settings(lambda s: s["judge"].update(maker="openai"))
         self.settings(lambda s: flash.update(s["models"].pop("deepseek-v4.1-flash")))
         first, _ = self.run_exam()
         self.assertEqual({t: r[0] for t, r in first["routes"].items()},
