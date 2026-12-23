@@ -2,6 +2,8 @@
 
 **Which AI models should a team use, and is it worth routing between them?** Give this tool your tasks, the models you allow, and a budget or a quality level. It tells you what to use, based on an exam every model took.
 
+**[Try it in your browser](https://seansong6.github.io/enterprise-llm-gateway/)**, or read [how I got here](https://seansong6.github.io/enterprise-llm-gateway/#design).
+
 ![The What if page: a software team that can't use DeepSeek, with a $5 budget](docs/whatif.jpg)
 
 ## What it found
@@ -18,7 +20,7 @@ The same software team gets a different answer when its limits change:
 
 I started out building a router. The exam then showed that one cheap, new model matched GPT-5 for all four teams, for under 1% of the cost, so none of them needs one unless something rules that model out.
 
-## Try it
+## Run it yourself
 
 You need Python 3.10 or newer. There is nothing to install, and no key is needed.
 
@@ -26,7 +28,7 @@ You need Python 3.10 or newer. There is nothing to install, and no key is needed
 python -m app.server --demo
 ```
 
-Open http://localhost:8765. The **What if** scores are real, saved from the exam. Only the chat answers on the **Try it** page are made up in demo mode.
+Open http://localhost:8765. The **What if** scores are real, saved from the exam. This version also has **Try it**, which routes a prompt as you type, and **Rules**. Only the chat answers are made up in demo mode.
 
 ## How it works
 
@@ -76,7 +78,7 @@ Paid steps need an OpenRouter key in `.env`, show their cost first, and stop at 
 | | |
 |---|---|
 | `exam/`, `tasks/`, `presets/` | The exam, its tasks and the teams |
-| `app/` | The local app |
+| `app/` | The app, and the build for the hosted copy |
 | `gateway/` | Labelling, rules, live calls and the spending cap |
 | `benchmark/`, `data/` | [Version 1](docs/version-1.md) and its recorded scores |
 | `docs/adr/` | Each decision, and why |

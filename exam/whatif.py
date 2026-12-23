@@ -9,6 +9,8 @@ from pathlib import Path
 from .routes import average
 from .strategies import Table, advise, strategies
 
+BUDGETS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, None]  # dollars per 1,000 prompts, as offered in the app. None: no limit
+DROPS = [0, 1, 2, 3, 4, 5, 7, 10, 15, None]  # points of quality to give up
 SAVED = Path(__file__).resolve().parents[1] / "docs" / "results-exam" / "table.json"
 
 

@@ -1,5 +1,6 @@
 """Build routes from scores, then check them on prompts that were not used to choose."""
 import random
+from functools import lru_cache
 
 DRAWS = 2000
 
@@ -14,7 +15,11 @@ def likely_range(differences, share=0.90, cautious=False):
     cautious adds one imaginary prompt that the cheaper model gets completely wrong. Without
     it, 20 equal results would look like proof that two models can never differ.
     """
-    values = list(differences) + ([-1.0] if cautious else [])
+    return _likely_range(tuple(differences) + ((-1.0,) if cautious else ()), share)
+
+
+@lru_cache(maxsize=None)
+def _likely_range(values, share):
     rng = random.Random("exam-range-v1")
     draws = sorted(average(rng.choices(values, k=len(values))) for _ in range(DRAWS))
     edge = (1 - share) / 2

@@ -20,7 +20,21 @@ function el(tag, props = {}, ...kids) {
   return node;
 }
 
+// The hosted copy has no server. Every answer the What if page can give was worked out beforehand.
+const HOSTED = document.documentElement.dataset.hosted !== undefined;
+let saved;
+async function lookUp(path, data) {
+  saved ??= await fetch('saved.json').then(r => r.json());
+  if (path !== '/api/whatif') return saved[path];
+  const {exam, whatif} = {exam: saved['/api/exam'], whatif: saved.whatif};
+  const mask = exam.models.reduce((sum, m, i) => sum + (data.models.includes(m) ? 2 ** i : 0), 0), found = whatif[data.preset].answers[mask];
+  const yard = exam.models.indexOf(data.against), drop = exam.drops.indexOf(data.within), money = exam.budgets.indexOf(data.budget);
+  const against = whatif[data.preset].against[yard];
+  return {...found.bodies[found.index[money][data.within === null ? 0 : 1 + yard * (exam.drops.length - 1) + drop]], against, floor: data.within === null ? null : against.quality - data.within / 100};
+}
+
 async function call(path, data) {
+  if (HOSTED) return lookUp(path, data);
   const reply = await fetch(path, data && {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
   const body = await reply.json();
   if (!reply.ok) throw new Error(body.error);
@@ -289,7 +303,7 @@ async function openResults() {
 }
 
 /* ---------- What if ---------- */
-const BUDGETS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, null], DROPS = [0, 1, 2, 3, 4, 5, 7, 10, 15, null];  // null: no limit
+let BUDGETS, DROPS;  // null in either means no limit
 let exam, team, allowed, budget = null, within = null, against, asked = 0;
 
 function situations() {
@@ -378,7 +392,7 @@ function drawAdvice(body) {
 async function openWhatIf() {
   if (!exam) {
     try { exam = await call('/api/exam'); } catch (e) { return problem(e); }
-    allowed = [...exam.models]; against = exam.baseline; team = exam.presets.find(p => p.ready).id;  // the worked example comes first
+    BUDGETS = exam.budgets; DROPS = exam.drops; allowed = [...exam.models]; against = exam.baseline; team = exam.presets.find(p => p.ready).id;  // the worked example comes first
     $('against').replaceChildren(...exam.models.map(m => el('option', {value: m, textContent: nameOf(m)})));
     $('exam-about').textContent = 'A demonstration, not a ranking of models. These scores are real, even in demo mode. They come from 20 saved exam prompts for each task, so nothing is sent and it\'s free. Code was graded by running it, and exact answers by checking them. Explanations were graded by an AI judge that no person has checked. These are the prompts used for choosing, so a real decision still needs the check on unseen ones. A real company should use its own prompts and the strongest judge it can.';
   }
@@ -389,7 +403,7 @@ $('within').oninput = () => { within = DROPS[$('within').value]; ask(); };
 $('against').onchange = () => { against = $('against').value; ask(); };
 
 /* ---------- Pages ---------- */
-const PAGES = ['whatif', 'results', 'try', 'rules'];  // the first is the landing page
+const PAGES = HOSTED ? ['whatif', 'design', 'results'] : ['whatif', 'design', 'results', 'try', 'rules'];  // the first is the landing page
 function open(first) {
   const page = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'whatif';
   for (const p of PAGES) $('page-' + p).hidden = p !== page;
@@ -415,7 +429,8 @@ $('reset').onclick = () => save(state.default_rules, 'Back to the version 1 rule
 $('undo').onclick = () => { const old = before; if (old) { save(old, 'Undone.'); } };
 addEventListener('hashchange', () => open());
 
-call('/api/state').then(s => {
+if (HOSTED) open(true);
+else call('/api/state').then(s => {
   state = s;
   if (s.demo) { $('money').hidden = false; $('money').classList.add('demo'); $('money').replaceChildren('Demo', el('span', {textContent: ': answers are made up'})); }
   else $('money').textContent = `$${s.spent.toFixed(3)} of $${s.cap.toFixed(2)} spent`;

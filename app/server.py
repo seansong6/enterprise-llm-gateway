@@ -81,7 +81,7 @@ class App:
 
     def exam(self, _=None):
         data = whatif.load()
-        return {"models": list(data["scores"]), "baseline": data["settings"]["baseline"],
+        return {"models": list(data["scores"]), "baseline": data["settings"]["baseline"], "budgets": whatif.BUDGETS, "drops": whatif.DROPS,
                 "presets": [{"id": k, **{x: p[x] for x in ("name", "about", "ready", "shares")}} for k, p in sorted(data["presets"].items(), key=lambda kp: (kp[0] != "software", not kp[1]["ready"]))],
                 "prompts_each": {t: len(n) for t, n in data["tasks"].items()}}
 
