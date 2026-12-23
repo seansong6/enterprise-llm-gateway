@@ -71,18 +71,22 @@ To rebuild `data/`, download `bench-release.tar.gz` (1.28 GB) at revision b95870
 
 ## The model exam
 
-Benchmarks go out of date and don't match every company's work. The exam tests any set of models on your own tasks and builds routes from the results. The first preset, `presets/tech`, covers writing, debugging and explaining code. No model has taken it yet, so there are no results.
+Benchmarks go out of date and don't match every company's work. The exam gives any set of models your own tasks, then compares whole routing strategies on the results: one model for everything, keyword labels, model labels, routes built from the scores, or a plan you write yourself. The first preset, `presets/tech`, covers writing, debugging and explaining code. No model has taken it yet, so there are no results.
 
 ```sh
 python -m exam check          # is the exam itself sound? (free)
 python -m exam plan           # what would it cost? (free)
-python -m exam answers --go   # every model answers (paid)
+python -m exam answers --go --first 3   # a small pilot (paid)
+python -m exam status         # what it cost so far, and what the rest should cost (free)
+python -m exam answers --go   # every model answers the rest (paid)
 python -m exam judge --go     # a judge model marks the explanations (paid)
 python -m exam human          # mark 10 yourself, to check the judge
-python -m exam routes         # build routes and check them on unseen prompts (free)
+python -m exam labels --go    # a model sorts the prompts by task (paid)
+python -m exam compare        # compare strategies, check the best on unseen prompts (free)
+python -m exam compare --budget 5   # the same, for at most $5 per 1,000 prompts (free)
 ```
 
-To add a model, add its details to `presets/tech/preset.json`. Code written by models runs in the macOS sandbox, so `check` and `routes` need a Mac. See [why it exists and how it decides](docs/adr/005-model-exam.md).
+To add a model, add its details to `presets/tech/preset.json`. Code written by models runs in the macOS sandbox, so `check` and `compare` need a Mac. See [why it exists and how it decides](docs/adr/005-model-exam.md).
 
 ## The local app
 

@@ -13,7 +13,9 @@ from exam import sandbox
 from exam.collect import collect, load
 from exam.grade import extract_code, judge_text, read_marks
 from exam.preset import ROOT, Preset, read_prompts
+from exam.labeller import UNSURE, keyword_label, read_label, request, version
 from exam.routes import choose, final_check
+from exam.strategies import best_within_budget
 from gateway.openrouter import Budget, BudgetExceeded
 
 TECH = ROOT / "presets" / "tech"
@@ -85,6 +87,42 @@ class RouteTests(unittest.TestCase):
         self.assertFalse(final_check({"a": [0.0] * 2 + [1.0] * 8}, ok, 1, 2, RULES)["passed"])
 
 
+class LabellerTests(unittest.TestCase):
+    TASKS = {"refund": {"definition": "wants money back", "keywords": ["refund"]}, "legal": {"definition": "asks about a contract"}}
+
+    def test_labels_come_from_the_task_list(self):
+        self.assertIn("refund: the person wants money back.", request("hi", self.TASKS))
+        self.assertEqual([read_label(t, self.TASKS) for t in (" Refund.", "legal", "code", "")], ["refund", "legal", UNSURE, UNSURE])
+        self.assertEqual([keyword_label(t, self.TASKS) for t in ("Refund me", "a contract")], ["refund", UNSURE])
+        self.assertNotEqual(version(self.TASKS), version({"refund": self.TASKS["refund"]}))
+
+    def test_labeller_sees_only_what_the_person_wrote(self):
+        p = Preset("tech")
+        self.assertNotIn("one Python code block", p.said(p.prompts["debug"]["debug-01"]))
+
+
+class BudgetTests(unittest.TestCase):
+    OPTIONS = {"a": {"cheap": (0.2, 1), "good": (0.5, 5)}, "b": {"cheap": (0.4, 1), "good": (0.5, 5)}}
+
+    def test_money_goes_where_it_helps_most(self):
+        for budget, expected in ((1, None), (2, ("cheap", "cheap")), (6, ("good", "cheap")), (10, ("good", "good"))):
+            picks = best_within_budget(self.OPTIONS, budget)
+            self.assertEqual(picks and (picks["a"], picks["b"]), expected)
+
+    def test_matches_trying_every_combination(self):
+        import itertools, random
+        rng = random.Random(1)
+        for _ in range(200):
+            options = {t: {m: (rng.random(), rng.random()) for m in "wxyz"} for t in "abc"}
+            fits = [sum(options[t][m][0] for t, m in zip("abc", c)) for c in itertools.product("wxyz", repeat=3)
+                    if sum(options[t][m][1] for t, m in zip("abc", c)) <= 1.2]
+            picks = best_within_budget(options, 1.2)
+            self.assertAlmostEqual(sum(options[t][m][0] for t, m in picks.items()), max(fits)) if fits else self.assertIsNone(picks)
+
+    def test_unknown_cost_never_fits(self):
+        self.assertIsNone(best_within_budget({"a": {"m": (1, None)}}, 99))
+
+
 class CollectTests(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory(); self.addCleanup(folder.cleanup)
@@ -136,6 +174,8 @@ class WholeExamTests(unittest.TestCase):
         model, text = body["model"], body["messages"][0]["content"]
         self.sent.append(model)
         p = self.preset()
+        if body.get("max_tokens") == 10:
+            return reply(next(t for t, _, q in p.all() if f"<prompt>\n{p.said(q)}"[:3000] in text), 0.00001)
         if model == p.settings["judge"]["api_name"]:
             mark = "fail" if "WRONG" in text else "good"
             return reply(json.dumps({i: {"evidence": "x", "mark": mark} for i in p.tasks["explain"]["checklist"]}), 0.01)
@@ -144,12 +184,14 @@ class WholeExamTests(unittest.TestCase):
         cost = {"openai/gpt-5": 0.02, "deepseek/deepseek-r1-0528": 0.003, "qwen/qwen3-235b-a22b-2507": 0.0003}.get(model, 0.0001)
         return reply("WRONG" if wrong else f"```python\n{q['solution']}\n```" if "solution" in q else q["key point"], cost)
 
-    def run_exam(self):
+    def run_exam(self, budget=None, labels=False):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             p = self.preset()
             exam.collect_answers(p, "k", self.send); exam.run_judge(p, "k", self.send)
-            report = exam.make_routes(p)
+            if labels:
+                exam.run_labels(p, "k", self.send)
+            report = exam.compare(p, budget)
         return report, out.getvalue()
 
     def settings(self, change):
@@ -173,6 +215,38 @@ class WholeExamTests(unittest.TestCase):
         self.assertIn("same maker as gpt-5", text)
         self.assertEqual(self.run_exam()[0]["routes"], second["routes"])
         self.assertEqual(len((self.folder / "out" / "checks.jsonl").read_text().splitlines()), 2)
+
+    def test_strategies_are_compared_and_labelling_is_charged(self):
+        self.settings(lambda s: (s["models"].pop("deepseek-v4.1-flash"), s.update(my_routes={"my plan": {"write": "gpt-5", "debug": "gpt-5", "explain": "deepseek-r1-0528"}})))
+        report, text = self.run_exam(labels=True)
+        rows = {r["name"]: r for r in report["strategies"]}
+        self.assertEqual(report["recommended"], "qwen3-235b-a22b-2507 labels + exam routes")
+        self.assertAlmostEqual(rows["qwen3-235b-a22b-2507 labels + exam routes"]["cost_per_1000"] - rows["Perfect labels + exam routes"]["cost_per_1000"], 0.01)
+        self.assertAlmostEqual(rows["Perfect labels + my plan"]["tasks"]["explain"], 0)
+        self.assertAlmostEqual(rows["Always gpt-5"]["cost_per_1000"], 20)
+        self.assertTrue(report["final"]["passed"])
+
+    def test_budget_decides_where_the_strong_model_is_used(self):
+        self.settings(lambda s: s["models"].pop("deepseek-v4.1-flash"))
+        report, _ = self.run_exam(budget=0.5, labels=True)
+        self.assertEqual({r[0] for r in report["routes"].values()}, {"qwen3-235b-a22b-2507"})
+        self.assertLessEqual(report["final"]["new_cost_per_1000"], 0.5)
+        report, _ = self.run_exam(budget=7.5, labels=True)
+        self.assertEqual(report["routes"]["debug"][0], "gpt-5")
+        self.assertEqual((report["baseline"], report["final"]["passed"]), ("qwen3-235b-a22b-2507", True))  # costs more, but better and within budget
+        report, text = self.run_exam(budget=0.0001, labels=True)
+        self.assertIn("nothing fits", text)
+
+    def test_pilot_uses_only_choosing_prompts_and_is_not_bought_again(self):
+        p = self.preset()
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            exam.collect_answers(p, "k", self.send, first=2); exam.status(p)
+        unseen = {n for t in p.tasks for n in p.split(t)[1]}
+        self.assertEqual((len(self.sent), {n for n, _ in load(p.out / "answers.jsonl")} & unseen), (24, set()))
+        self.assertIn("$1.80", out.getvalue())
+        with contextlib.redirect_stdout(io.StringIO()):
+            exam.collect_answers(p, "k", self.send)
+        self.assertEqual(len(self.sent), 360)
 
     def test_prompts_are_frozen_once_answers_exist(self):
         self.run_exam()

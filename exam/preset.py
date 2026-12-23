@@ -48,7 +48,16 @@ class Preset:
     def check(self):
         if self.settings["baseline"] not in self.models:
             raise ValueError("The baseline must be one of the models")
+        if self.settings["labeller"] not in self.models:
+            raise ValueError("The labeller must be one of the models")
+        if "unsure" in self.tasks:
+            raise ValueError("'unsure' is reserved for prompts that fit no task")
+        for name, plan in self.settings.get("my_routes", {}).items():
+            if set(plan) != set(self.tasks) or not set(plan.values()) <= set(self.models):
+                raise ValueError(f"my_routes {name}: give every task one of the models")
         for task, rules in self.tasks.items():
+            if not rules.get("share", 1) > 0:
+                raise ValueError(f"{task}: share must be above 0")
             if rules["graded_by"] not in NEEDS:
                 raise ValueError(f"{task}: graded_by must be tests or judge")
             for name, p in self.prompts[task].items():
@@ -73,12 +82,17 @@ class Preset:
 
     def ask(self, task, p):
         """Exactly what a model is sent. Solutions, tests and key points are never included."""
-        broken = f"\n\n```python\n{p['broken']}\n```" if "broken" in p else ""
-        return p["prompt"] + broken + (CODE_ONLY if self.tasks[task]["graded_by"] == "tests" else "")
+        return self.said(p) + (CODE_ONLY if self.tasks[task]["graded_by"] == "tests" else "")
+
+    @staticmethod
+    def said(p):
+        """The person's own words and code. A labeller sees only this: the added code instruction would give the task away."""
+        return p["prompt"] + (f"\n\n```python\n{p['broken']}\n```" if "broken" in p else "")
 
     def fingerprint(self):
-        """Changes if any prompt, test or checklist changes. Adding a model does not change it."""
-        parts = [self.prompts, self.tasks, self.settings["prompts_for_choosing"], self.settings["max_output_tokens"]]
+        """Changes if any prompt, test or checklist changes. Models, definitions, keywords and shares may change freely."""
+        graded = {t: [rules["graded_by"], rules.get("checklist")] for t, rules in self.tasks.items()}
+        parts = [self.prompts, graded, self.settings["prompts_for_choosing"], self.settings["max_output_tokens"]]
         return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
 
     def freeze(self):

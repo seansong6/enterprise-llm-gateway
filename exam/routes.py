@@ -21,12 +21,6 @@ def likely_range(differences, share=0.90, cautious=False):
     return draws[int(edge * DRAWS)], draws[int((1 - edge) * DRAWS) - 1]
 
 
-def model_costs(answers, prompts, model):
-    """Average cost per prompt, or None if any cost is unknown."""
-    costs = [answers[p, model].get("cost") for p in prompts]
-    return None if None in costs else average(costs)
-
-
 def choose(scores, costs, limit):
     """The cheapest model that is very unlikely to be more than `limit` worse than the best one.
 
@@ -53,10 +47,27 @@ def choose(scores, costs, limit):
     return [first] + rest, sorted(table, key=lambda r: (-r["score"], r["model"]))
 
 
-def final_check(new, old, new_cost, old_cost, rules):
+def cheapest_close_enough(scores, costs, weights, limit):
+    """Like choose, for whole strategies. weights: how much each prompt counts, adding up to 1.
+
+    Differences are grouped by prompt, and one imaginary bad prompt is added as in choose.
+    """
+    def quality(n):
+        return sum(w * s for w, s in zip(weights, scores[n]))
+    best = min(scores, key=lambda n: (-round(quality(n), 9), costs[n], n))
+    count, close = len(weights), []
+    for n in scores:
+        gaps = [w * count * (a - b) for w, a, b in zip(weights, scores[n], scores[best])]
+        if n == best or likely_range(gaps, cautious=True)[0] >= -limit:
+            close.append(n)
+    return min(close, key=lambda n: (costs[n], -quality(n), n))
+
+
+def final_check(new, old, new_cost, old_cost, rules, share=None, budget=None):
     """new and old: {task: [scores on unseen prompts, same order]}. Returns the result and every broken rule."""
+    share = share or {t: 1 / len(new) for t in new}
     drops = {t: average(old[t]) - average(new[t]) for t in new}
-    overall = average(list(drops.values()))
+    overall = sum(share[t] * d for t, d in drops.items())
     broken = [f"{t} is {100 * d:.0f} points lower (limit {100 * rules['task_drop']:.0f})" for t, d in drops.items() if d > rules["task_drop"] + 1e-9]
     if overall > rules["average_drop"] + 1e-9:
         broken.append(f"average is {100 * overall:.1f} points lower (limit {100 * rules['average_drop']:.0f})")
@@ -64,8 +75,10 @@ def final_check(new, old, new_cost, old_cost, rules):
         broken.append("the cost is unknown")
     elif new_cost >= old_cost and overall >= 0:
         broken.append("it is neither cheaper nor better")
+    if budget is not None and new_cost is not None and new_cost > budget + 1e-12:
+        broken.append("it went over the budget")
     rng = random.Random("exam-final-v1")
-    pairs = [[a - b for a, b in zip(new[t], old[t])] for t in new]
-    draws = sorted(average([average(rng.choices(d, k=len(d))) for d in pairs]) for _ in range(DRAWS))
+    pairs = {t: [a - b for a, b in zip(new[t], old[t])] for t in new}
+    draws = sorted(sum(share[t] * average(rng.choices(d, k=len(d))) for t, d in pairs.items()) for _ in range(DRAWS))
     return {"passed": not broken, "broken_rules": broken, "average_drop": overall, "task_drops": drops,
             "likely_difference": [draws[int(0.05 * DRAWS)], draws[int(0.95 * DRAWS) - 1]]}

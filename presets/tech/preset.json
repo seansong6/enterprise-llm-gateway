@@ -2,6 +2,8 @@
   "name": "Tech company",
   "about": "Coding work, split into three tasks. Add a model or a task here; the exam code does not change.",
   "baseline": "gpt-5",
+  "labeller": "qwen3-235b-a22b-2507",
+  "budget_per_1000": null,
   "models": {
     "gpt-5": {"api_name": "openai/gpt-5", "length_setting": "max_completion_tokens", "max_price_in": 1.25, "max_price_out": 10.0, "maker": "openai", "runs_at": "outside provider"},
     "deepseek-r1-0528": {"api_name": "deepseek/deepseek-r1-0528", "length_setting": "max_tokens", "max_price_in": 0.6, "max_price_out": 2.4, "maker": "deepseek", "runs_at": "outside provider"},
@@ -14,13 +16,16 @@
   "spending_cap": 12.0,
   "prompts_for_choosing": 20,
   "route_limit": 0.20,
+  "strategy_limit": 0.10,
   "final_check": {"average_drop": 0.05, "task_drop": 0.10},
   "human_answers": 10,
   "tasks": {
-    "write": {"definition": "wants new code written from a description", "graded_by": "tests"},
-    "debug": {"definition": "has code that does the wrong thing and wants it fixed", "graded_by": "tests"},
+    "write": {"definition": "wants new code written from a description", "share": 1, "keywords": ["^\\s*(write|create|build|implement|add)\\b", "\\bwrite (me )?(a|an|some)\\b"], "graded_by": "tests"},
+    "debug": {"definition": "has code that does the wrong thing and wants it fixed", "share": 1, "keywords": ["\\b(fix|debug)\\b", "(isn.?t|not|doesn.?t) work"], "graded_by": "tests"},
     "explain": {
       "definition": "has code and wants to understand it, not change it",
+      "share": 1,
+      "keywords": ["\\b(why|explain)\\b", "what (does|is|order)", "how does"],
       "graded_by": "judge",
       "checklist": {
         "correct": {"weight": 3, "ask": "Is everything it says about this code true?"},
