@@ -69,6 +69,21 @@ For real answers, copy `.env.example` to `.env`, add an OpenRouter key, then add
 
 To rebuild `data/`, download `bench-release.tar.gz` (1.28 GB) at revision b95870f9e60c589e82f7972c91ffa8de9ca89f85, then run `python -m benchmark.import_data path/to/bench-release.tar.gz`. Question text is not included in this repository. The labeller comparisons and the final test need it; the import script recreates it.
 
+## The model exam
+
+Benchmarks go out of date and don't match every company's work. The exam tests any set of models on your own tasks and builds routes from the results. The first preset, `presets/tech`, covers writing, debugging and explaining code. No model has taken it yet, so there are no results.
+
+```sh
+python -m exam check          # is the exam itself sound? (free)
+python -m exam plan           # what would it cost? (free)
+python -m exam answers --go   # every model answers (paid)
+python -m exam judge --go     # a judge model marks the explanations (paid)
+python -m exam human          # mark 10 yourself, to check the judge
+python -m exam routes         # build routes and check them on unseen prompts (free)
+```
+
+To add a model, add its details to `presets/tech/preset.json`. Code written by models runs in the macOS sandbox, so `check` and `routes` need a Mac. See [why it exists and how it decides](docs/adr/005-model-exam.md).
+
 ## The local app
 
 ```sh
@@ -80,6 +95,7 @@ Then open http://localhost:8765. **Try it** shows the label, which models are al
 
 ## Where things are
 
+- `exam/`, `presets/`: the model exam and its tasks, added after version 1
 - `app/`: the local app, added after version 1
 - `gateway/`: labeller, rules, routing and live calls
 - `benchmark/`: strategies, scoring, grading and the final test
