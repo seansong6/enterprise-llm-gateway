@@ -69,8 +69,18 @@ For real answers, copy `.env.example` to `.env`, add an OpenRouter key, then add
 
 To rebuild `data/`, download `bench-release.tar.gz` (1.28 GB) at revision b95870f9e60c589e82f7972c91ffa8de9ca89f85, then run `python -m benchmark.import_data path/to/bench-release.tar.gz`. Question text is not included in this repository. The labeller comparisons and the final test need it; the import script recreates it.
 
+## The local app
+
+```sh
+python -m app.server --demo     # made-up answers, no key needed
+python -m app.server            # real answers, using the key in .env
+```
+
+Then open http://localhost:8765. **Try it** shows the label, which models are allowed, which one is picked and why. **Rules** turns models on or off and changes the order for each label. It runs on your computer only. Prompts and answers are not saved, but rule changes are, in `results/ask/rules.json`. They don't change the version 1 routes, and the command line ignores them.
+
 ## Where things are
 
+- `app/`: the local app, added after version 1
 - `gateway/`: labeller, rules, routing and live calls
 - `benchmark/`: strategies, scoring, grading and the final test
 - `config/`: routes, rules, prices and checklists
@@ -80,7 +90,7 @@ To rebuild `data/`, download `bench-release.tar.gz` (1.28 GB) at revision b95870
 
 ## Next
 
-A small local app to try prompts, change the rules, correct labels and compare routing strategies. Then more advice prompts, with an LLM judge checked against human grades, and a new set of unseen questions.
+Pages to save prompts, correct labels and compare routing strategies. Then more advice prompts, with an LLM judge checked against human grades, and a new set of unseen questions.
 
 ## Credits
 

@@ -33,11 +33,21 @@ def estimate_cost(model, task, tokens_in):
     return (tokens_in * model["usd_per_million_in"] + profile["average_tokens_out"] * model["usd_per_million_out"]) / 1e6
 
 
-def decide(prompt, data_class=None, max_cost=None, policy_file="dry_run_policy.json", smart_label=None):
+def decide(prompt, data_class=None, max_cost=None, policy_file="dry_run_policy.json", smart_label=None,
+           rules=None, known_label=None):
+    """rules: {"enabled": [models], "routes": {label: [models]}} from the app. They can only narrow who is allowed."""
     if not prompt.strip():
         raise ValueError("Empty prompt")
     policy, routes = read(policy_file), read("routes.json")
     models = read("model_profiles.json")["models"]
+    if rules:
+        policy["project"]["allowed_models"] = [m for m in policy["project"]["allowed_models"] if m in rules["enabled"]]
+        for name, order in rules["routes"].items():
+            if order != routes["routes"][name]:
+                routes["routes"][name] = order
+                routes["why"][name] = "you changed this order on the Rules page"
+    if known_label is not None and known_label not in routes["routes"]:
+        raise ValueError("Unknown label")
     # Step 1, on this machine: how private is it, and who may see it?
     signs = private_signs(prompt)
     tokens_in = max(1, len(prompt) // 4)  # rough guess; live mode will use reported usage
@@ -52,7 +62,9 @@ def decide(prompt, data_class=None, max_cost=None, policy_file="dry_run_policy.j
         settings = compile_settings(policy["organization"], policy["project"], request | {"data_class": "restricted"})
 
     # Step 2: what kind of prompt is it? The labelling model must be allowed to see it too.
-    if smart_label and LABEL_MODEL in settings.allowed_models:
+    if known_label is not None:
+        task, clue = known_label, "already labelled"
+    elif smart_label and LABEL_MODEL in settings.allowed_models:
         task, clue = smart_label(prompt), "the LLM labeller"
     else:
         task, clue = label(prompt)
@@ -62,7 +74,8 @@ def decide(prompt, data_class=None, max_cost=None, policy_file="dry_run_policy.j
     for name in routes["routes"][task]:
         cost = estimate_cost(models[name], task, tokens_in)
         if name not in settings.allowed_models:
-            result = f"blocked: not allowed for {settings.data_class} data"
+            off = rules and name not in rules["enabled"]
+            result = "blocked: turned off" if off else f"blocked: not allowed for {settings.data_class} data"
         elif cost is not None and cost > settings.max_cost:
             result = f"blocked: typical cost is over the ${settings.max_cost:g} limit"
         elif chosen is None:
@@ -103,12 +116,12 @@ def room_to_answer(spec, prompt, limit, ceiling):
     return min(ceiling, int(left * 1e6 / spec["max_price_out"]))
 
 
-def ask_live(prompt, budget, key, data_class=None, max_cost=None, **extra):
+def ask_live(prompt, budget, key, data_class=None, max_cost=None, rules=None, known_label=None, **extra):
     """Label, choose and call. If a call fails, try the next allowed model."""
     live = read("live_models.json")
     spec = live["models"][LABEL_MODEL]
     d = decide(prompt, data_class, max_cost, "live_policy.json",
-               lambda p: llm_label(p, spec, budget, key, **extra)[0])
+               lambda p: llm_label(p, spec, budget, key, **extra)[0], rules, known_label)
     result = None
     for step in d["models"]:
         if step["result"].startswith("blocked"):
