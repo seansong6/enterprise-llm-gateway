@@ -23,6 +23,7 @@ STATIC = Path(__file__).with_name("static")
 FILES = {"/": ("index.html", "text/html"), "/tokens.css": ("tokens.css", "text/css"), "/app.css": ("app.css", "text/css"),
          "/app.js": ("app.js", "text/javascript")}  # nothing else on this computer is served
 RESULTS = ROOT / "docs" / "results-v1" / "final-result.json"
+PUBLISHED = ROOT / "docs" / "published"  # other people's results: shown with their source, never used in a recommendation
 MAX_BODY = 200_000
 POLICY = "live_policy.json"
 
@@ -83,6 +84,7 @@ class App:
         data = whatif.load()
         return {"models": list(data["scores"]), "baseline": data["settings"]["baseline"],
                 "presets": [{"id": k, **{x: p[x] for x in ("name", "about", "ready", "shares")}} for k, p in sorted(data["presets"].items(), key=lambda kp: not kp[1]["ready"])],
+                "published": [{"id": p.stem, **json.loads(p.read_text())} for p in sorted(PUBLISHED.glob("*.json"))],
                 "prompts_each": {t: len(n) for t, n in data["tasks"].items()}}
 
     def what_if(self, data):

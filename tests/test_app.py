@@ -77,6 +77,16 @@ class AppTests(unittest.TestCase):
             with self.assertRaises(ValueError): self.app.what_if(data)
         self.assertEqual(self.sent, [])
 
+    def test_published_results_have_a_source_and_stay_out_of_recommendations(self):
+        exam = self.app.exam()
+        ours = {p["id"] for p in exam["presets"]}
+        for p in exam["published"]:
+            self.assertTrue(p["source"]["url"].startswith("https://") and p["source"]["licence"] and p["warning"])
+            self.assertTrue(all(len(r) == len(p["columns"]) and all(0 <= v <= 100 for v in r[1:]) for r in p["rows"]))
+            self.assertNotIn(p["id"], ours)
+            with self.assertRaises(ValueError):
+                self.app.what_if({"preset": p["id"], "models": ["gpt-5"]})
+
     def test_bad_input_is_refused(self):
         for data in ({"prompt": " "}, {"prompt": 5}, {"prompt": "x", "label": "poem"}, {"prompt": "x", "max_cost": -1}, {"prompt": "x", "max_cost": "1"}):
             with self.assertRaises(ValueError): self.app.route(data)
