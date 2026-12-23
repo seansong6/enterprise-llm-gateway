@@ -29,6 +29,7 @@ A new model is a few lines in `preset.json`. Only its own answers are paid for. 
 ## Limits
 - 20 prompts can only show large differences, and 10 unseen prompts are a light check.
 - The prompts, tests and key points were written by Claude and need the author's review. They are small, single-file Python problems, and the explanations cover a few other languages.
+- The prompts are neater than real ones. The author's review: people often paste code and ask "what does this do?" or "why isn't my code running?", without stating the rules it should follow. This exam gives every rule, because the hidden tests need them to be fair. So it measures coding skill, not how well a model works out what a vague request means. A second set should come from real prompts.
 - Reusing the unseen prompts for each new model weakens them. The report counts the uses.
 - Speed is recorded for each call but isn't used to choose yet.
 - The gateway does not use these routes yet. It would first need to label prompts as write, debug or explain.
