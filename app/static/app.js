@@ -300,15 +300,9 @@ const sameModels = (a, b) => a.length === b.length && a.every(m => b.includes(m)
 const points = n => `${n} point${n === 1 ? '' : 's'}`;
 
 function drawLimits(focus) {
-  const shown = exam.published.find(p => p.id === team);
-  $('exam-view').hidden = Boolean(shown); $('published').hidden = !shown;
   $('presets').replaceChildren(...exam.presets.map(p => {
     const b = el('button', {id: 'preset-' + p.id, disabled: !p.ready, 'aria-pressed': String(p.id === team)}, el('b', {textContent: p.name}), el('small', {textContent: p.about}), ...(p.ready ? [] : [el('em', {textContent: 'Not tested yet'})]));
     b.onclick = () => { team = p.id; ask(b.id); };
-    return b;
-  }), ...exam.published.map(p => {
-    const b = el('button', {id: 'preset-' + p.id, className: 'outside', 'aria-pressed': String(p.id === team)}, el('b', {textContent: p.name}), el('small', {textContent: p.about}), el('em', {textContent: 'Our exam comes next'}));
-    b.onclick = () => { team = p.id; asked++; problem(); drawLimits(b.id); drawPublished(p); };
     return b;
   }));
   $('situations').replaceChildren(el('span', {textContent: 'Try'}), ...situations().map(([name, models, money, drop], i) => {
@@ -335,16 +329,6 @@ async function ask(focus) {
   if (!allowed.length) { drawAdvice(null); return; }
   try { const body = await call('/api/whatif', {preset: team, models: allowed, budget, within, against}); if (mine === asked) drawAdvice(body); }
   catch (e) { if (mine === asked) problem(e); }
-}
-
-// Other people's results. They never mix with our scores.
-function drawPublished(p) {
-  const bar = (invalid, overlap, label) => { const fill = el('i'), built = 100 - invalid; fill.style.width = `calc((100% - 130px) * ${built / 100})`; return el('div', {}, el('span', {className: 'phone', textContent: label}), el('div', {className: 'track'}, fill, `${Math.round(built)}%`, el('small', {className: 'quiet', textContent: `overlap ${overlap.toFixed(2)}`}))); };
-  const link = el('a', {href: p.source.url, textContent: p.source.title, target: '_blank', rel: 'noreferrer'});
-  $('published').replaceChildren(el('div', {className: 'published'}, el('h2', {textContent: p.title}), el('p', {textContent: p.summary}), el('p', {className: 'theirs', textContent: p.warning}),
-    el('div', {className: 'heads'}, el('span'), ...p.measures.map(m => el('span', {textContent: m}))),
-    ...p.rows.map(([name, a, b, c, d]) => el('div', {className: 'option'}, el('b', {textContent: name}), bar(a, b, p.measures[0]), bar(c, d, p.measures[1]))),
-    el('p', {className: 'quiet', textContent: p.note}), el('p', {className: 'quiet'}, 'Source: ', link, ` (${p.source.licence}). ${p.source.where}`)));
 }
 
 const strategyName = n => n.startsWith('Always ') ? `Always ${nameOf(n.slice(7))}` : n.replace('Perfect labels + exam routes', 'Route, if every label were right').replace('Perfect pick', 'Best model for every prompt')

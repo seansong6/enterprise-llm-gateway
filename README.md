@@ -82,8 +82,6 @@ Benchmarks go out of date and don't match every company's work. The exam gives a
 | Engineering firm | calculations, documents, tables | Not yet |
 | Business team | tables, documents | Not yet |
 
-The app also shows a **CAD design** card with results from a [published benchmark](https://arxiv.org/abs/2605.18430). They are not ours, and no recommendation uses them. A CAD exam of our own would come next.
-
 Code is graded by running it, exact answers by checking them, and explanations by a judge model. Every task has 30 prompts, written the way people really type. In the first small run, one cheap new model (DeepSeek V4.1 Flash) matched GPT-5 on all three coding tasks for under 1% of the cost, so the exam recommended no routing at all. See the [results and what went wrong](docs/adr/005-model-exam.md#first-run-the-tech-preset). It is a demonstration, not a ranking of models.
 
 > **For a real company:** this demo uses made-up prompts and a mid-priced judge to stay cheap. In practice, build the routing on the company's own prompts, with permission and private details removed, not on public or synthetic ones. Use the strongest model available as the judge, ideally from a different maker than the models being tested, and check it against people.
