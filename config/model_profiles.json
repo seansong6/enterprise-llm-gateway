@@ -1,0 +1,68 @@
+{
+  "source": "LLMRouterBench, practice group only",
+  "models": {
+    "gpt-5": {
+      "usd_per_million_in": 1.25,
+      "usd_per_million_out": 10.0,
+      "tasks": {
+        "code": {
+          "questions": 629,
+          "quality": 0.8601,
+          "average_tokens_out": 5275
+        },
+        "factual": {
+          "questions": 2590,
+          "quality": 0.4691,
+          "average_tokens_out": 1327
+        },
+        "knowledge": {
+          "questions": 1761,
+          "quality": 0.8705,
+          "average_tokens_out": 1194
+        }
+      }
+    },
+    "deepseek-r1-0528": {
+      "usd_per_million_in": 0.5,
+      "usd_per_million_out": 2.15,
+      "tasks": {
+        "code": {
+          "questions": 629,
+          "quality": 0.7997,
+          "average_tokens_out": 13420
+        },
+        "factual": {
+          "questions": 2590,
+          "quality": 0.2653,
+          "average_tokens_out": 666
+        },
+        "knowledge": {
+          "questions": 1761,
+          "quality": 0.837,
+          "average_tokens_out": 3761
+        }
+      }
+    },
+    "qwen3-235b-a22b-2507": {
+      "usd_per_million_in": 0.09,
+      "usd_per_million_out": 0.6,
+      "tasks": {
+        "code": {
+          "questions": 629,
+          "quality": 0.6359,
+          "average_tokens_out": 1540
+        },
+        "factual": {
+          "questions": 2590,
+          "quality": 0.5417,
+          "average_tokens_out": 75
+        },
+        "knowledge": {
+          "questions": 1761,
+          "quality": 0.8279,
+          "average_tokens_out": 985
+        }
+      }
+    }
+  }
+}

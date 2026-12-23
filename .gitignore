@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+decisions.jsonl
+results/
+data/prompts/
+.DS_Store

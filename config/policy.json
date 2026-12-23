@@ -1,0 +1,20 @@
+{
+  "organization": {
+    "allowed_models": ["fast-hosted", "strong-hosted", "private-local"],
+    "data_classes": ["public", "internal", "restricted"],
+    "data_class_models": {
+      "public": ["fast-hosted", "strong-hosted", "private-local"],
+      "internal": ["fast-hosted", "strong-hosted", "private-local"],
+      "restricted": ["private-local"]
+    },
+    "max_cost": 0.05, "max_latency": 15, "min_quality": 0.65,
+    "tasks": {"extraction": ["json"], "coding": [], "synthesis": [], "visual_review": ["vision"], "planning": ["json", "tools"]}
+  },
+  "projects": {
+    "ux": {"allowed_models": ["fast-hosted","strong-hosted","private-local"], "default_data_class": "restricted", "max_cost": 0.025, "max_latency": 12, "min_quality": 0.75, "weights":{"quality": 7,"cost":2,"latency":1}},
+    "design": {"allowed_models": ["fast-hosted","strong-hosted","private-local"], "default_data_class": "internal", "max_cost": 0.025, "max_latency": 10, "min_quality": 0.70, "weights":{"quality":6,"cost":2,"latency":2}},
+    "engineering": {"allowed_models": ["fast-hosted","strong-hosted","private-local"], "default_data_class": "internal", "max_cost": 0.04, "max_latency": 15, "min_quality": 0.80, "weights":{"quality":8,"cost":1,"latency":1}},
+    "product": {"allowed_models": ["fast-hosted","strong-hosted","private-local"], "default_data_class": "internal", "max_cost": 0.015, "max_latency": 8, "min_quality": 0.70, "weights":{"quality":4,"cost":4,"latency":2}},
+    "gibbsfree": {"allowed_models": ["fast-hosted","strong-hosted","private-local"], "default_data_class": "public", "max_cost": 0.02, "max_latency": 10, "min_quality": 0.85, "weights":{"quality":8,"cost":1,"latency":1}}
+  }
+}

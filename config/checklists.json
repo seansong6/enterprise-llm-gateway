@@ -1,0 +1,77 @@
+{
+  "about": "Small questions for judging one answer. Code, knowledge and factual are graded by the benchmark; their lists are for the later live pilot. Advice uses weights set per question in advice_prompts.json.",
+  "code": {
+    "status": "Benchmark already grades correctness by running tests. The rest is for the later live pilot.",
+    "questions": [
+      {
+        "ask": "Does it pass the tests?",
+        "must_pass": true
+      },
+      {
+        "ask": "Does it solve the problem that was asked, not a nearby one?"
+      },
+      {
+        "ask": "Could a teammate read and change it?"
+      },
+      {
+        "ask": "Does it avoid unsafe or destructive steps, or clearly warn about them?"
+      }
+    ]
+  },
+  "knowledge": {
+    "status": "Benchmark already grades correctness against an answer key.",
+    "questions": [
+      {
+        "ask": "Is the final answer correct?",
+        "must_pass": true
+      },
+      {
+        "ask": "Does the reasoning support the final answer?"
+      },
+      {
+        "ask": "Is it free of made-up facts along the way?"
+      }
+    ]
+  },
+  "factual": {
+    "status": "Benchmark already grades correctness with an AI judge and a known answer.",
+    "questions": [
+      {
+        "ask": "Does it match the known answer?",
+        "must_pass": true
+      },
+      {
+        "ask": "Does it avoid adding claims that are wrong?"
+      },
+      {
+        "ask": "If it is unsure, does it say so?"
+      }
+    ]
+  },
+  "advice": {
+    "status": "NO DATA YET. Needs live model answers.",
+    "grading": "An LLM judge marks each item good, mediocre or fail and quotes its evidence (see judge_prompt.md). It is not told which model wrote the answer and is not one of the models being compared. Code computes the score.",
+    "questions": [
+      {
+        "id": "recommendation",
+        "ask": "Does it answer the question with a clear recommendation?"
+      },
+      {
+        "id": "uses_details",
+        "ask": "Does it use the details the person gave, rather than generic tips?"
+      },
+      {
+        "id": "downside",
+        "ask": "Does it name the main downside or trade-off?"
+      },
+      {
+        "id": "limits",
+        "ask": "Does it say what would change the recommendation, or what it does not know?"
+      },
+      {
+        "id": "actionable",
+        "ask": "Could the person act on it today?"
+      }
+    ]
+  }
+}

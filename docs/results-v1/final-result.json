@@ -1,0 +1,127 @@
+{
+  "questions": 1655,
+  "passed": true,
+  "broken_rules": [],
+  "quality_difference_95_range": [
+    -0.007449540548132097,
+    0.02475823602584166
+  ],
+  "right_labels": {
+    "code": 0.9954128440366973,
+    "factual": 1.0,
+    "knowledge": 0.6974358974358974
+  },
+  "labelling_cost": 0.042790594,
+  "players": {
+    "Our gateway": {
+      "quality": 0.7610393798531802,
+      "cost_per_1000": 20.000969837253532,
+      "failed_calls": 3,
+      "tasks": {
+        "code": {
+          "quality": 0.8853211009174312,
+          "cost_per_1000": 52.819765137614674,
+          "failed_calls": 0
+        },
+        "factual": {
+          "quality": 0.5516431924882629,
+          "cost_per_1000": 0.04606371024734982,
+          "failed_calls": 3
+        },
+        "knowledge": {
+          "quality": 0.8461538461538461,
+          "cost_per_1000": 7.059514632478631,
+          "failed_calls": 0
+        }
+      }
+    },
+    "Always GPT-5": {
+      "quality": 0.7536139153854622,
+      "cost_per_1000": 25.810405938460278,
+      "failed_calls": 3,
+      "tasks": {
+        "code": {
+          "quality": 0.8853211009174312,
+          "cost_per_1000": 52.81614678899083,
+          "failed_calls": 0
+        },
+        "factual": {
+          "quality": 0.5105633802816901,
+          "cost_per_1000": 13.310013235294116,
+          "failed_calls": 2
+        },
+        "knowledge": {
+          "quality": 0.864957264957265,
+          "cost_per_1000": 11.30505779109589,
+          "failed_calls": 1
+        }
+      }
+    },
+    "Always Qwen3": {
+      "quality": 0.6919000923652687,
+      "cost_per_1000": 0.5341110008344917,
+      "failed_calls": 5,
+      "tasks": {
+        "code": {
+          "quality": 0.7018348623853211,
+          "cost_per_1000": 0.9223424311926606,
+          "failed_calls": 0
+        },
+        "factual": {
+          "quality": 0.5516431924882629,
+          "cost_per_1000": 0.04606371024734982,
+          "failed_calls": 3
+        },
+        "knowledge": {
+          "quality": 0.8222222222222222,
+          "cost_per_1000": 0.6339268610634647,
+          "failed_calls": 2
+        }
+      }
+    },
+    "Keyword labels": {
+      "quality": 0.7525766559944103,
+      "cost_per_1000": 13.626168390243292,
+      "failed_calls": 3,
+      "tasks": {
+        "code": {
+          "quality": 0.8440366972477065,
+          "cost_per_1000": 29.596296238532112,
+          "failed_calls": 0
+        },
+        "factual": {
+          "quality": 0.5692488262910798,
+          "cost_per_1000": 3.401945017667845,
+          "failed_calls": 3
+        },
+        "knowledge": {
+          "quality": 0.8444444444444444,
+          "cost_per_1000": 7.880263914529914,
+          "failed_calls": 0
+        }
+      }
+    },
+    "Perfect labels": {
+      "quality": 0.7604695792833795,
+      "cost_per_1000": 20.360440166412726,
+      "failed_calls": 3,
+      "tasks": {
+        "code": {
+          "quality": 0.8853211009174312,
+          "cost_per_1000": 52.81614678899083,
+          "failed_calls": 0
+        },
+        "factual": {
+          "quality": 0.5516431924882629,
+          "cost_per_1000": 0.04606371024734982,
+          "failed_calls": 3
+        },
+        "knowledge": {
+          "quality": 0.8444444444444444,
+          "cost_per_1000": 8.219109999999999,
+          "failed_calls": 0
+        }
+      }
+    }
+  }
+}

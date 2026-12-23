@@ -1,0 +1,51 @@
+{
+  "about": "EXAMPLE rules for live mode. Every model here is hosted by an outside company, so restricted data is allowed nowhere and is refused before anything is sent.",
+  "organization": {
+    "allowed_models": [
+      "gpt-5",
+      "deepseek-r1-0528",
+      "qwen3-235b-a22b-2507"
+    ],
+    "data_classes": [
+      "public",
+      "internal",
+      "restricted"
+    ],
+    "data_class_models": {
+      "public": [
+        "gpt-5",
+        "deepseek-r1-0528",
+        "qwen3-235b-a22b-2507"
+      ],
+      "internal": [
+        "gpt-5",
+        "deepseek-r1-0528",
+        "qwen3-235b-a22b-2507"
+      ],
+      "restricted": []
+    },
+    "max_cost": 0.1,
+    "max_latency": 600,
+    "min_quality": 0,
+    "tasks": {
+      "code": [],
+      "knowledge": [],
+      "factual": [],
+      "advice": [],
+      "unsure": []
+    }
+  },
+  "project": {
+    "allowed_models": [
+      "gpt-5",
+      "deepseek-r1-0528",
+      "qwen3-235b-a22b-2507"
+    ],
+    "default_data_class": "internal",
+    "weights": {
+      "quality": 1,
+      "cost": 0,
+      "latency": 0
+    }
+  }
+}

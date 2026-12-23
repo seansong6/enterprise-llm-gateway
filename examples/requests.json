@@ -1,0 +1,8 @@
+[
+  {"id":"ux-1","project":"ux","task":"synthesis","input_tokens":4500,"max_output_tokens":600,"data_class":"restricted"},
+  {"id":"design-1","project":"design","task":"visual_review","input_tokens":2000,"max_output_tokens":500},
+  {"id":"engineering-1","project":"engineering","task":"coding","input_tokens":1800,"max_output_tokens":500},
+  {"id":"product-1","project":"product","task":"extraction","input_tokens":1800,"max_output_tokens":300},
+  {"id":"gibbsfree-1","project":"gibbsfree","task":"planning","input_tokens":900,"max_output_tokens":500},
+  {"id":"ux-oversized","project":"ux","task":"synthesis","input_tokens":25000,"max_output_tokens":500}
+]

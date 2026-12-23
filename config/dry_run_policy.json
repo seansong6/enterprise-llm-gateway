@@ -1,0 +1,21 @@
+{
+  "about": "EXAMPLE company rules, not a real company's. 'restricted' assumes the open-weight models run on company machines. A hosted API would NOT satisfy that, so live mode must not reuse this rule unchanged.",
+  "organization": {
+    "allowed_models": ["gpt-5", "deepseek-r1-0528", "qwen3-235b-a22b-2507"],
+    "data_classes": ["public", "internal", "restricted"],
+    "data_class_models": {
+      "public": ["gpt-5", "deepseek-r1-0528", "qwen3-235b-a22b-2507"],
+      "internal": ["gpt-5", "deepseek-r1-0528", "qwen3-235b-a22b-2507"],
+      "restricted": ["deepseek-r1-0528", "qwen3-235b-a22b-2507"]
+    },
+    "max_cost": 0.10,
+    "max_latency": 600,
+    "min_quality": 0,
+    "tasks": {"code": [], "knowledge": [], "factual": [], "advice": [], "unsure": []}
+  },
+  "project": {
+    "allowed_models": ["gpt-5", "deepseek-r1-0528", "qwen3-235b-a22b-2507"],
+    "default_data_class": "internal",
+    "weights": {"quality": 1, "cost": 0, "latency": 0}
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "provenance": "SYNTHETIC FIXTURES ONLY; local price is illustrative allocated cost, not API billing",
+  "models": [
+    {
+      "id": "fast-hosted",
+      "available": true,
+      "capabilities": [
+        "json",
+        "vision"
+      ],
+      "context_tokens": 32000,
+      "max_output_tokens": 4096,
+      "input_usd_per_million": 0.2,
+      "output_usd_per_million": 0.8,
+      "quality_by_task": {
+        "extraction": 0.93,
+        "coding": 0.72,
+        "synthesis": 0.81,
+        "visual_review": 0.76,
+        "planning": 0.65
+      },
+      "latency_by_task_s": {
+        "extraction": 1,
+        "coding": 2,
+        "synthesis": 2,
+        "visual_review": 3,
+        "planning": 2
+      }
+    },
+    {
+      "id": "strong-hosted",
+      "available": true,
+      "capabilities": [
+        "json",
+        "vision",
+        "tools"
+      ],
+      "context_tokens": 128000,
+      "max_output_tokens": 8192,
+      "input_usd_per_million": 3,
+      "output_usd_per_million": 12,
+      "quality_by_task": {
+        "extraction": 0.97,
+        "coding": 0.95,
+        "synthesis": 0.94,
+        "visual_review": 0.93,
+        "planning": 0.95
+      },
+      "latency_by_task_s": {
+        "extraction": 3,
+        "coding": 5,
+        "synthesis": 6,
+        "visual_review": 6,
+        "planning": 5
+      }
+    },
+    {
+      "id": "private-local",
+      "available": true,
+      "capabilities": [
+        "json",
+        "tools"
+      ],
+      "context_tokens": 16000,
+      "max_output_tokens": 2048,
+      "input_usd_per_million": 1,
+      "output_usd_per_million": 3,
+      "quality_by_task": {
+        "extraction": 0.88,
+        "coding": 0.82,
+        "synthesis": 0.83,
+        "visual_review": 0.0,
+        "planning": 0.87
+      },
+      "latency_by_task_s": {
+        "extraction": 3,
+        "coding": 5,
+        "synthesis": 6,
+        "visual_review": 8,
+        "planning": 5
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "about": "Fingerprints taken 2026-12-23, before the final test. See docs/adr/004.",
+  "sha256": {
+    "gateway/llm_labeller.py": "4c3774b345e5775c082edc173cf362f59cbd9f6734e87c84aa8e8e20353d0bbd",
+    "gateway/labeller.py": "336aae4002c10c06090d3c7511568431def2b03af23788be2a0b5e76a7934e63",
+    "config/routes.json": "342d967bbc989d66252722c9b4ea6298b84643ceec5c56a584e2bb27007bd840",
+    "config/live_models.json": "a67eb38fccad6c1eef5dc6be5559cd3fd84bd36a942634ee5ce33bcdecb94236",
+    "benchmark/scoreboard.py": "8bcb1a9932d7884d4c6e69e737a8d201b4d11f4f18b1386a2e0da602894402eb",
+    "benchmark/final_test.py": "fbbb3467397f38f260fccf9dbf94269d9184f81e974840a8d6714d43f5883c3c",
+    "data/hidden.jsonl": "3868bd873570fb0112fa212c6b5e927af38634e6f088e824d4c839e27c6dc76f",
+    "data/prompts/hidden.jsonl": "924ed5aa02d500afbacadfa2a681ea9151eebec8e0391050a2074f91705cab5e"
+  }
+}

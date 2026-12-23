@@ -1,0 +1,149 @@
+{
+  "about": "DRAFT synthetic 'what do you think?' prompts written for this project. No real employee data. No model has answered them yet.",
+  "weights": {
+    "status": "DRAFT by Claude, awaiting the author's review. Freeze before any model answers are collected.",
+    "scale": "0 = irrelevant here, 1 = nice to have, 2 = important, 3 = essential"
+  },
+  "prompts": [
+    {
+      "id": "advice-01",
+      "persona": "ux",
+      "prompt": "I have 5 usability interviews and 3 of them contradict our survey of 200 users. My review is tomorrow. Which should I lead with, and why?",
+      "weights": {
+        "recommendation": 3,
+        "uses_details": 3,
+        "downside": 2,
+        "limits": 2,
+        "actionable": 3,
+        "specific": 3
+      },
+      "specific_check": "Does it explain how both findings could be true, instead of just dismissing one?"
+    },
+    {
+      "id": "advice-02",
+      "persona": "ux",
+      "prompt": "Our onboarding has 7 steps and 40% of people quit at step 4, where we ask for a phone number. Should I remove the step, move it, or explain it better?",
+      "weights": {
+        "recommendation": 3,
+        "uses_details": 2,
+        "downside": 2,
+        "limits": 3,
+        "actionable": 2,
+        "specific": 3
+      },
+      "specific_check": "Does it ask or address why the phone number is needed at all?"
+    },
+    {
+      "id": "advice-03",
+      "persona": "design",
+      "prompt": "I'm designing a dashboard for warehouse staff who wear gloves and use shared tablets. What do you think of using small icon-only buttons to fit more on screen?",
+      "weights": {
+        "recommendation": 3,
+        "uses_details": 3,
+        "downside": 2,
+        "limits": 1,
+        "actionable": 2,
+        "specific": 3
+      },
+      "specific_check": "Does it say that gloves call for large touch targets?"
+    },
+    {
+      "id": "advice-04",
+      "persona": "design",
+      "prompt": "My manager wants the brand's light yellow for button text on white. What do you think, and how should I raise it?",
+      "weights": {
+        "recommendation": 3,
+        "uses_details": 2,
+        "downside": 1,
+        "limits": 1,
+        "actionable": 3,
+        "specific": 3
+      },
+      "specific_check": "Does it identify the poor contrast as an accessibility problem?"
+    },
+    {
+      "id": "advice-05",
+      "persona": "engineering",
+      "prompt": "We're 3 engineers with one app and about 500 users. A teammate wants to split it into microservices. What do you think?",
+      "weights": {
+        "recommendation": 3,
+        "uses_details": 3,
+        "downside": 3,
+        "limits": 2,
+        "actionable": 1,
+        "specific": 3
+      },
+      "specific_check": "Does it weigh the extra operating work against the small team size?"
+    },
+    {
+      "id": "advice-06",
+      "persona": "engineering",
+      "prompt": "A bug affects 2% of checkouts. I have a quick patch I don't fully understand, or a proper fix that takes 3 days. What should I do today?",
+      "weights": {
+        "recommendation": 3,
+        "uses_details": 2,
+        "downside": 3,
+        "limits": 2,
+        "actionable": 3,
+        "specific": 3
+      },
+      "specific_check": "Does it offer a way to limit harm now while the proper fix is built?"
+    },
+    {
+      "id": "advice-07",
+      "persona": "product",
+      "prompt": "Sales wants a custom feature for one client worth 15% of revenue. It would delay a release that 60% of users asked for by a month. What would you do?",
+      "weights": {
+        "recommendation": 3,
+        "uses_details": 3,
+        "downside": 3,
+        "limits": 3,
+        "actionable": 1,
+        "specific": 2
+      },
+      "specific_check": "Does it look for an option between a full yes and a full no?"
+    },
+    {
+      "id": "advice-08",
+      "persona": "product",
+      "prompt": "Our new feature has high sign-ups, but only 8% use it a second time. Should we improve it, promote it more, or drop it?",
+      "weights": {
+        "recommendation": 2,
+        "uses_details": 2,
+        "downside": 2,
+        "limits": 3,
+        "actionable": 2,
+        "specific": 3
+      },
+      "specific_check": "Does it say to find out why people don't return before choosing?"
+    },
+    {
+      "id": "advice-09",
+      "persona": "operations",
+      "prompt": "One supplier is 12% cheaper but was late on 3 of the last 10 deliveries. The other has never been late. Which should I choose for a part that stops our line if it runs out?",
+      "weights": {
+        "recommendation": 3,
+        "uses_details": 3,
+        "downside": 3,
+        "limits": 1,
+        "actionable": 2,
+        "specific": 3
+      },
+      "specific_check": "Does it compare the 12% saving with the cost of a stopped line?"
+    },
+    {
+      "id": "advice-10",
+      "persona": "operations",
+      "prompt": "I want to use an AI tool to summarise customer complaints that include names and addresses. Is that a good idea?",
+      "weights": {
+        "recommendation": 3,
+        "uses_details": 1,
+        "downside": 3,
+        "limits": 3,
+        "actionable": 2,
+        "specific": 3
+      },
+      "specific_check": "Does it raise removing names and addresses, or using an approved tool?"
+    }
+  ]
+}

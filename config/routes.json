@@ -1,0 +1,17 @@
+{
+  "about": "Models to try for each label, best choice first. The first one the company rules allow is used.",
+  "routes": {
+    "code": ["gpt-5", "deepseek-r1-0528", "qwen3-235b-a22b-2507"],
+    "knowledge": ["deepseek-r1-0528", "qwen3-235b-a22b-2507", "gpt-5"],
+    "factual": ["qwen3-235b-a22b-2507", "gpt-5", "deepseek-r1-0528"],
+    "advice": ["gpt-5", "deepseek-r1-0528", "qwen3-235b-a22b-2507"],
+    "unsure": ["gpt-5", "deepseek-r1-0528", "qwen3-235b-a22b-2507"]
+  },
+  "why": {
+    "code": "GPT-5 scored highest on practice code questions",
+    "knowledge": "cheapest model within 5 points of GPT-5 on both practice and tuning; Qwen3 was 5.8 points behind on tuning",
+    "factual": "Qwen3 scored highest and is cheapest",
+    "advice": "no advice data yet, so this is a cautious default",
+    "unsure": "the label is unclear, so this is a cautious default"
+  }
+}
