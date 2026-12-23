@@ -1,0 +1,2162 @@
+[
+ {
+  "prompt": "explain-01",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-01",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-01",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-01",
+  "model": "deepseek-v4.1-flash",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-02",
+  "model": "gpt-5",
+  "score": 0.85,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-02",
+  "model": "gemma-4-31b",
+  "score": 0.85,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-02",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.85,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-02",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-03",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-03",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-03",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-03",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-04",
+  "model": "gpt-5",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-04",
+  "model": "gemma-4-31b",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-04",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-04",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-05",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-05",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-05",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-05",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-06",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-06",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-06",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.85,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-06",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-07",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-07",
+  "model": "gemma-4-31b",
+  "score": 0.8,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-07",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-07",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-08",
+  "model": "gpt-5",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-08",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-08",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-08",
+  "model": "deepseek-v4.1-flash",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-09",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-09",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-09",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-09",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-10",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-10",
+  "model": "gemma-4-31b",
+  "score": 0.85,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-10",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-10",
+  "model": "deepseek-v4.1-flash",
+  "score": 0.85,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-11",
+  "model": "gpt-5",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-11",
+  "model": "gemma-4-31b",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-11",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-11",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-12",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-12",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-12",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-12",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-13",
+  "model": "gpt-5",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-13",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-13",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-13",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-14",
+  "model": "gpt-5",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-14",
+  "model": "gemma-4-31b",
+  "score": 0.75,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-14",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-14",
+  "model": "deepseek-v4.1-flash",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-15",
+  "model": "gpt-5",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-15",
+  "model": "gemma-4-31b",
+  "score": 0.8,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-15",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.8,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-15",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-16",
+  "model": "gpt-5",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-16",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-16",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-16",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-17",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-17",
+  "model": "gemma-4-31b",
+  "score": 0.5,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-17",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.7,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-17",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-18",
+  "model": "gpt-5",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-18",
+  "model": "gemma-4-31b",
+  "score": 0.8,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-18",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-18",
+  "model": "deepseek-v4.1-flash",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-19",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-19",
+  "model": "gemma-4-31b",
+  "score": 0.85,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-19",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-19",
+  "model": "deepseek-v4.1-flash",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-20",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-20",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-20",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-20",
+  "model": "deepseek-v4.1-flash",
+  "score": 0.85,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-21",
+  "model": "gpt-5",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-21",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-21",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-21",
+  "model": "deepseek-v4.1-flash",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-22",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-22",
+  "model": "gemma-4-31b",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-22",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-22",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-23",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-23",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-23",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.7,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-23",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-24",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-24",
+  "model": "gemma-4-31b",
+  "score": 0.85,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-24",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-24",
+  "model": "deepseek-v4.1-flash",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-25",
+  "model": "gpt-5",
+  "score": 0.8,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-25",
+  "model": "gemma-4-31b",
+  "score": 0.8,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-25",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.8,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-25",
+  "model": "deepseek-v4.1-flash",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-26",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-26",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-26",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-26",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-27",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-27",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-27",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.9,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-27",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-28",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-28",
+  "model": "gemma-4-31b",
+  "score": 0.8,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-28",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.8,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-28",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-29",
+  "model": "gpt-5",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-29",
+  "model": "gemma-4-31b",
+  "score": 0.85,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-29",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.8,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-29",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-30",
+  "model": "gpt-5",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-30",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-30",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "explain-30",
+  "model": "deepseek-v4.1-flash",
+  "score": 0.95,
+  "reason": ""
+ },
+ {
+  "prompt": "write-01",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-01",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-01",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "AssertionError: 1m1h"
+ },
+ {
+  "prompt": "write-01",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-02",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-02",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-02",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-02",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-03",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-03",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-03",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "AssertionError"
+ },
+ {
+  "prompt": "write-03",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-04",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-04",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-04",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-04",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-05",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-05",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-05",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-05",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-06",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-06",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-06",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "ValueError: Circular dependency detected"
+ },
+ {
+  "prompt": "write-06",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-07",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-07",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-07",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-07",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-08",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-08",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-08",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "AssertionError"
+ },
+ {
+  "prompt": "write-08",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-09",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-09",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-09",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-09",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-10",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-10",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-10",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-10",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-11",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-11",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-11",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-11",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-12",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-12",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-12",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-12",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-13",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-13",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-13",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "AssertionError: 1,,2"
+ },
+ {
+  "prompt": "write-13",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-14",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-14",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-14",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-14",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-15",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-15",
+  "model": "gemma-4-31b",
+  "score": 0.0,
+  "reason": "AssertionError"
+ },
+ {
+  "prompt": "write-15",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "AssertionError: 1)"
+ },
+ {
+  "prompt": "write-15",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-16",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-16",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-16",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "AssertionError"
+ },
+ {
+  "prompt": "write-16",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-17b",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-17b",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-17b",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-17b",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-18",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-18",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-18",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-18",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-19",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-19",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-19",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "AssertionError"
+ },
+ {
+  "prompt": "write-19",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-20",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-20",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-20",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "AssertionError"
+ },
+ {
+  "prompt": "write-20",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-21",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-21",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-21",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-21",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-22",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-22",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-22",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-22",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-23",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-23",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-23",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-23",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-24",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-24",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-24",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-24",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-25",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-25",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-25",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-25",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-26",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-26",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-26",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-26",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-27",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-27",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-27",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-27",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-28",
+  "model": "gpt-5",
+  "score": 0.0,
+  "reason": "IndexError: list index out of range"
+ },
+ {
+  "prompt": "write-28",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-28",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "IndexError: list index out of range"
+ },
+ {
+  "prompt": "write-28",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-29",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-29",
+  "model": "gemma-4-31b",
+  "score": 0.0,
+  "reason": "KeyError: \"Key 'x' not found\""
+ },
+ {
+  "prompt": "write-29",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "ValueError: Pointer must start with '/'"
+ },
+ {
+  "prompt": "write-29",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "write-30",
+  "model": "gpt-5",
+  "score": 0.0,
+  "reason": "no complete answer"
+ },
+ {
+  "prompt": "write-30",
+  "model": "gemma-4-31b",
+  "score": 0.0,
+  "reason": "AssertionError: 60 1"
+ },
+ {
+  "prompt": "write-30",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "AssertionError: 5/2 1"
+ },
+ {
+  "prompt": "write-30",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-01",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-01",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-01",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-01",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-02",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-02",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-02",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-02",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-03",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-03",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-03",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-03",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-04",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-04",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-04",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-04",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-05",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-05",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-05",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-05",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-06",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-06",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-06",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-06",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-07",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-07",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-07",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-07",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-08",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-08",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-08",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-08",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-09",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-09",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-09",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-09",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-10",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-10",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-10",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-10",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-11",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-11",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-11",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-11",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-12",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-12",
+  "model": "gemma-4-31b",
+  "score": 0.0,
+  "reason": "AssertionError"
+ },
+ {
+  "prompt": "debug-12",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-12",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-13",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-13",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-13",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-13",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-14",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-14",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-14",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "AssertionError"
+ },
+ {
+  "prompt": "debug-14",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-15",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-15",
+  "model": "gemma-4-31b",
+  "score": 0.0,
+  "reason": "AssertionError"
+ },
+ {
+  "prompt": "debug-15",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "AssertionError"
+ },
+ {
+  "prompt": "debug-15",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-16",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-16",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-16",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-16",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-17",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-17",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-17",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "AssertionError"
+ },
+ {
+  "prompt": "debug-17",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-18",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-18",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-18",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-18",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-19",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-19",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-19",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-19",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-20",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-20",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-20",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-20",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-21",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-21",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-21",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "AssertionError"
+ },
+ {
+  "prompt": "debug-21",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-22",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-22",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-22",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "AssertionError"
+ },
+ {
+  "prompt": "debug-22",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-23",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-23",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-23",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-23",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-24",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-24",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-24",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-24",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-25",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-25",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-25",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-25",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-26",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-26",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-26",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-26",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-27",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-27",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-27",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-27",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-28",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-28",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-28",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-28",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-29",
+  "model": "gpt-5",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-29",
+  "model": "gemma-4-31b",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-29",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 0.0,
+  "reason": "AssertionError: [('x', 'x', 99)]"
+ },
+ {
+  "prompt": "debug-29",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-30",
+  "model": "gpt-5",
+  "score": 0.0,
+  "reason": "AssertionError"
+ },
+ {
+  "prompt": "debug-30",
+  "model": "gemma-4-31b",
+  "score": 0.0,
+  "reason": "AssertionError"
+ },
+ {
+  "prompt": "debug-30",
+  "model": "qwen3-235b-a22b-2507",
+  "score": 1.0,
+  "reason": ""
+ },
+ {
+  "prompt": "debug-30",
+  "model": "deepseek-v4.1-flash",
+  "score": 1.0,
+  "reason": ""
+ }
+]

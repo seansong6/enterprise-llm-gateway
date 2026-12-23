@@ -100,6 +100,8 @@ def call_model(spec, prompt, max_output, budget, key, send=post):
         "provider": {"data_collection": "deny",
                      "max_price": {"prompt": spec["max_price_in"], "completion": spec["max_price_out"]}},
     }
+    if "reasoning_effort" in spec:
+        body["reasoning"] = {"effort": spec["reasoning_effort"]}
     call = budget.reserve(worst_cost(spec, prompt, max_output))
     start = time.monotonic()
     try:

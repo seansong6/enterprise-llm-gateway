@@ -71,7 +71,7 @@ To rebuild `data/`, download `bench-release.tar.gz` (1.28 GB) at revision b95870
 
 ## The model exam
 
-Benchmarks go out of date and don't match every company's work. The exam gives any set of models your own tasks, then compares whole routing strategies on the results: one model for everything, keyword labels, model labels, routes built from the scores, or a plan you write yourself. The first preset, `presets/tech`, covers writing, debugging and explaining code. Every prompt comes in two wordings: messy, the way people really type, and neat. No model has taken it yet, so there are no results.
+Benchmarks go out of date and don't match every company's work. The exam gives any set of models your own tasks, then compares whole routing strategies on the results: one model for everything, keyword labels, model labels, routes built from the scores, or a plan you write yourself. The first preset, `presets/tech`, covers writing, debugging and explaining code. Every prompt comes in two wordings: messy, the way people really type, and neat. In a first small run, one cheap new model (DeepSeek V4.1 Flash) matched GPT-5 on all three tasks for under 1% of the cost, so the exam recommended no routing at all. See the [results and what went wrong](docs/adr/005-model-exam.md#first-run-the-tech-preset). It is a demonstration with 30 prompts per task, not a ranking of models.
 
 ```sh
 python -m exam check          # is the exam itself sound? (free)

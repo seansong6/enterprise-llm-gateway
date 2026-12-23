@@ -73,6 +73,7 @@ def collect(jobs, path, budget, key, max_output, send, check=None, give_up=True,
     with ThreadPoolExecutor(AT_ONCE) as pool:
         for _ in pool.map(one, todo):
             pass
-    waiting = [k for k, r in load(path).items() if not finished(r, give_up)]
+    rows = load(path)
+    waiting = [j for j in jobs if (j[0], j[1]) not in rows or not finished(rows[j[0], j[1]], give_up)]
     if waiting:
         raise SystemExit(f"{len(waiting)} calls failed and are not graded yet. Run the same command to retry them.")

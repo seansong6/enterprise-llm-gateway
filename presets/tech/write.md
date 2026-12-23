@@ -502,9 +502,9 @@ assert not m("app", "app.py") and not m("App", "app") and m("", "")
 assert m("a+b", "a+b") and not m("a+b", "aab")
 ```
 
-## write-17
+## write-17b
 ### messy
-Doing infinite scroll. page_of(items, limit, after=None): items are dicts with "id" (unique int, can be 0!!) and "created" (int). newest created first, if same created then the bigger id first. after = id of the last one the user already has, None for the first page. give me back (page, next_after), next_after is what I pass in next time or None when theres nothing left after this page. KeyError if after isnt in the list. dont reorder my list. empty items -> ([], None)
+Doing infinite scroll. page_of(items, limit, after=None): items are dicts with "id" (unique int, can be 0!!) and "created" (int). newest created first, if same created then the bigger id first. after = id of the last one the user already has, None for the first page. give me back (page, next_after), next_after is what I pass in next time or None when theres nothing left after this page. KeyError if after isnt in the list. the list I pass in isnt sorted, and dont change it, work on a copy. empty items -> ([], None)
 ### prompt
 Write `page_of(items, limit, after=None)` for paging through records. `items` is a list of dictionaries, each with a unique integer "id" and an integer "created". Order them newest first by "created", and for ties by larger "id" first. `after` is the "id" of the last record the caller has seen, or None for the first page. Return `(page, next_after)`, where `next_after` is the "id" to pass next time, or None if there is nothing more. Raise KeyError if `after` is not in `items`.
 ### solution

@@ -51,11 +51,11 @@ def check(preset):
     print("The exam is sound: every solution passes and every broken version fails.")
 
 
-def answer_jobs(preset, first=None):
-    """first: only this many prompts per task, always from the ones used for choosing."""
+def answer_jobs(preset, first=None, only=None):
+    """first: only this many prompts per task, always from the ones used for choosing. only: just these models."""
     wanted = {n for t in preset.tasks for n in preset.split(t)[0][:first]} if first else None
     return [(name, model, spec, preset.ask(task, p)) for task, name, p in preset.all() if wanted is None or name in wanted
-            for model, spec in preset.models.items()]
+            for model, spec in preset.models.items() if not only or model in only]
 
 
 def judged(preset):
@@ -63,8 +63,9 @@ def judged(preset):
 
 
 def marks_file(preset):
-    """One file per judge, so two judges can be compared."""
-    return preset.out / f"marks-{preset.settings['judge']['name']}.jsonl"
+    """One file per judge and thinking level, so two judges can be compared."""
+    judge = preset.settings["judge"]
+    return preset.out / f"marks-{judge['name']}{'-' + judge['reasoning_effort'] if 'reasoning_effort' in judge else ''}.jsonl"
 
 
 def plan(preset, first=None):
@@ -81,9 +82,9 @@ def plan(preset, first=None):
     print(f"Those are worst cases. Hard cap for everything: ${budget.cap:.2f}, used so far ${budget.spent:.4f}")
 
 
-def collect_answers(preset, key, send=None, first=None):
+def collect_answers(preset, key, send=None, first=None, only=None):
     preset.freeze()
-    collect(answer_jobs(preset, first), preset.out / "answers.jsonl", budget_for(preset), key,
+    collect(answer_jobs(preset, first, only), preset.out / "answers.jsonl", budget_for(preset), key,
             preset.settings["max_output_tokens"], send or sender(preset))
 
 
@@ -269,10 +270,22 @@ def show(report, uses):
         print(f"Caution: the unseen prompts have now been used {uses} times. Each reuse makes them a weaker check.")
 
 
+def with_list_prices(preset, answers):
+    """A free or discounted model is compared at what it would really cost a company."""
+    out = {}
+    for (name, model), row in answers.items():
+        spec = preset.models.get(model, {})
+        if "list_price_out" in spec:
+            tokens = (row.get("tokens_in"), row.get("tokens_out"))
+            row = row | {"cost": None if None in tokens else (tokens[0] * spec["list_price_in"] + tokens[1] * spec["list_price_out"]) / 1e6}
+        out[name, model] = row
+    return out
+
+
 def compare(preset, budget=None):
     preset.freeze()
     budget = preset.settings.get("budget_per_1000") if budget is None else budget
-    answers = load(preset.out / "answers.jsonl")
+    answers = with_list_prices(preset, load(preset.out / "answers.jsonl"))
     scores = all_scores(preset, answers)
     judge = preset.settings["judge"]
     report = build(preset, scores, answers, budget) | {
@@ -316,11 +329,15 @@ def main():
     parser.add_argument("--neat", action="store_true", help="use the tidy wording of the prompts")
     parser.add_argument("--go", action="store_true", help="make the paid calls")
     parser.add_argument("--first", type=int, help="with plan or answers: only this many prompts per task")
+    parser.add_argument("--only", help="with answers: just these models, separated by commas")
     parser.add_argument("--budget", type=float, help="with compare: dollars per 1,000 prompts")
     args = parser.parse_args()
     if (args.first is not None and args.first < 1) or (args.budget is not None and not 0 < args.budget < float("inf")):
         parser.error("--first and --budget must be above 0")
     preset = Preset(args.preset, neat=args.neat)
+    only = args.only.split(",") if args.only else None
+    if only and not set(only) <= set(preset.models):
+        parser.error(f"--only must be from: {', '.join(preset.models)}")
     try:
         if args.step in ("answers", "judge", "labels"):
             if not args.go:
@@ -328,7 +345,7 @@ def main():
                 return print("Nothing was sent. Add --go to make the calls.")
             if args.step == "answers":
                 check(preset)
-                return collect_answers(preset, read_key(), first=args.first)
+                return collect_answers(preset, read_key(), first=args.first, only=only)
             return {"judge": run_judge, "labels": run_labels}[args.step](preset, read_key())
         if args.step == "plan":
             return plan(preset, args.first)

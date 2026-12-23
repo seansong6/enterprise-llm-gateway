@@ -23,7 +23,7 @@ RULES = {"average_drop": 0.05, "task_drop": 0.10}
 
 
 def reply(text, cost=0.001):
-    return {"choices": [{"message": {"content": text}, "finish_reason": "stop"}], "usage": {"cost": cost}}
+    return {"choices": [{"message": {"content": text}, "finish_reason": "stop"}], "usage": {"cost": cost, "prompt_tokens": 100, "completion_tokens": 2000}}
 
 
 class PresetTests(unittest.TestCase):
@@ -176,7 +176,7 @@ class CollectTests(unittest.TestCase):
 
 @unittest.skipUnless(os.path.exists(sandbox.TOOL), "needs macOS")
 class WholeExamTests(unittest.TestCase):
-    """The full exam with fake models: gpt-5 and flash are always right, qwen can't debug, r1 is wrong at everything."""
+    """The full exam with fake models: gpt-5 and flash are always right, qwen can't debug, gemma is wrong at everything."""
     def setUp(self):
         folder = tempfile.TemporaryDirectory(); self.addCleanup(folder.cleanup)
         self.folder, self.sent = Path(folder.name), []
@@ -195,8 +195,8 @@ class WholeExamTests(unittest.TestCase):
             mark = "fail" if "WRONG" in text else "good"
             return reply(json.dumps({i: {"evidence": "x", "mark": mark} for i in p.tasks["explain"]["checklist"]}), 0.01)
         task, q = next((t, q) for t, _, q in p.all() if p.ask(t, q) == text)
-        wrong = "r1" in model or ("qwen" in model and task == "debug")
-        cost = {"openai/gpt-5": 0.02, "deepseek/deepseek-r1-0528": 0.003, "qwen/qwen3-235b-a22b-2507": 0.0003}.get(model, 0.0001)
+        wrong = "gemma-4" in model or ("qwen" in model and task == "debug")
+        cost = {"openai/gpt-5": 0.02, "google/gemma-4-31b-it": 0.003, "qwen/qwen3-235b-a22b-2507": 0.0003}.get(model, 0.0001)
         return reply("WRONG" if wrong else f"```python\n{q['solution']}\n```" if "solution" in q else q["key point"], cost)
 
     def run_exam(self, budget=None, labels=False):
@@ -232,7 +232,7 @@ class WholeExamTests(unittest.TestCase):
         self.assertEqual(len((self.folder / "out" / "checks.jsonl").read_text().splitlines()), 2)
 
     def test_strategies_are_compared_and_labelling_is_charged(self):
-        self.settings(lambda s: (s["models"].pop("deepseek-v4.1-flash"), s.update(my_routes={"my plan": {"write": "gpt-5", "debug": "gpt-5", "explain": "deepseek-r1-0528"}})))
+        self.settings(lambda s: (s["models"].pop("deepseek-v4.1-flash"), s.update(my_routes={"my plan": {"write": "gpt-5", "debug": "gpt-5", "explain": "gemma-4-31b"}})))
         report, text = self.run_exam(labels=True)
         rows = {r["name"]: r for r in report["strategies"]}
         self.assertEqual(report["recommended"], "qwen3-235b-a22b-2507 labels + exam routes")
@@ -263,6 +263,17 @@ class WholeExamTests(unittest.TestCase):
             exam.collect_answers(p, "k", self.send)
         self.assertEqual(len(self.sent), 360)
 
+    def test_free_model_is_compared_at_its_paid_price(self):
+        self.settings(lambda s: s["models"]["gemma-4-31b"].update(list_price_in=0.10, list_price_out=0.34))
+        report, _ = self.run_exam()
+        row = next(r for r in report["strategies"] if r["name"] == "Always gemma-4-31b")
+        self.assertAlmostEqual(row["cost_per_1000"], (100 * 0.10 + 2000 * 0.34) / 1000)
+
+    def test_one_model_can_be_collected_alone(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            exam.collect_answers(self.preset(), "k", self.send, first=1, only=["gemma-4-31b"])
+        self.assertEqual(set(self.sent), {"google/gemma-4-31b-it"})
+
     def test_prompts_are_frozen_once_answers_exist(self):
         self.run_exam()
         path = self.folder / "tech" / "explain.md"
@@ -276,7 +287,7 @@ class WholeExamTests(unittest.TestCase):
         for model in p.models:
             self.assertNotIn(model, seen.getvalue())
         agreement = exam.judge_agreement(p, load(p.out / "answers.jsonl"))
-        wrong = sum(m == "deepseek-r1-0528" for _, _, m in exam.human_sample(p, load(p.out / "answers.jsonl")))
+        wrong = sum(m == "gemma-4-31b" for _, _, m in exam.human_sample(p, load(p.out / "answers.jsonl")))
         self.assertEqual(agreement["answers"], 10)
         self.assertAlmostEqual(agreement["same_mark"], 1 - wrong / 10)
 

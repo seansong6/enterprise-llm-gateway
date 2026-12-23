@@ -76,5 +76,19 @@ class BlindTests(unittest.TestCase):
         for p in json.loads(run.PROMPTS.read_text())["prompts"]:
             self.assertEqual(set(grade.items_for(p)), set(p["weights"]))
 
+class ThinkingTests(unittest.TestCase):
+    def test_thinking_level_is_sent_only_when_set(self):
+        from gateway.openrouter import Budget, call_model
+        import tempfile
+        from pathlib import Path
+        sent = []
+        spec = {"api_name": "x/y", "length_setting": "max_tokens", "max_price_in": 1, "max_price_out": 1}
+        with tempfile.TemporaryDirectory() as folder:
+            for s in (spec, spec | {"reasoning_effort": "low"}):
+                call_model(s, "hi", 10, Budget(Path(folder) / "s", 1), "k", send=lambda body, key: sent.append(body) or {})
+        self.assertNotIn("reasoning", sent[0])
+        self.assertEqual(sent[1]["reasoning"], {"effort": "low"})
+
+
 if __name__ == "__main__":
     unittest.main()
